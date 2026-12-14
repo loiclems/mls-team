@@ -1,0 +1,762 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>MLS Team</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a47c4"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><style>
+:root{--blue:#0a47c4;--blue2:#1268cc;--ice:#48b8de;--red:#d40a1c;--fire:#e06400;--ink:#0b1f3f;--soft:#4c6180;--line:#d5e3f0;--bg:#eff6fb;--night:#0b1f3f}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Barlow,"Segoe UI",Roboto,Arial,sans-serif;display:grid;grid-template:"top" auto "main" 1fr "nav" auto / minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+h1,h2,h3,p{margin:0}h3{font-size:21px;line-height:1.25;font-weight:700}
+.top{grid-area:top;background:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;position:relative}.top h1{font-size:27px;line-height:1.1;font-weight:700}.top small{font-size:16px;color:var(--soft)}.top img{height:68px;display:block}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,var(--blue),var(--ice) 50%,var(--red) 50%,var(--fire));z-index:1}
+main{grid-area:main;overflow-y:auto;padding:20px 14px 18px}main>div{max-width:640px;margin:0 auto}.boss main>div{max-width:1240px}.pt{display:none}
+nav{grid-area:nav;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 6px 8px}nav button{flex:1;min-height:58px;border:0;border-radius:12px;background:none;font-weight:600;font-size:15px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav button[aria-current=page]{color:var(--blue);background:#e4effb}nav i{font-style:normal;background:var(--red);color:#fff;border-radius:20px;padding:0 8px;font-size:14px;margin-left:5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}.stack>*+*{margin-top:10px}
+.job{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:0;padding:20px}.job.night{background:var(--night)}.job.plain{background:#fff;color:var(--ink);border:1px solid var(--line);padding:16px}.job .time{font-size:17px;font-weight:600}.job h3{font-size:28px}.job.plain h3{font-size:21px}.job .dim{color:#dbe9ff}.job.plain .dim,.job.plain .time{color:var(--soft)}.job .btn{background:#fff;color:var(--blue);border-color:#fff;margin-top:16px}.job .btn.alt{background:transparent;color:#fff}
+.mates{display:flex;flex-wrap:wrap;gap:6px}.who{display:inline-flex;align-items:center;border-radius:20px;padding:3px 12px;font-size:16px;font-weight:600;background:#e4effb;color:var(--ink)}.job:not(.plain) .who{background:rgba(255,255,255,.18);color:#fff}
+.btn{display:block;width:100%;min-height:54px;border:2px solid var(--blue);border-radius:12px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:600;text-align:center;text-decoration:none}.btn:hover{filter:brightness(1.08)}.btn.alt{background:#fff;color:var(--blue)}.btn.red{background:#fff;color:var(--red);border-color:var(--red)}.btn.small{width:auto;min-height:44px;padding:7px 14px;display:inline-block;font-size:16px}.btn:disabled{opacity:.55}
+label{display:block;font-weight:600;font-size:16px}label input,label select,label textarea{display:block;width:100%;min-height:50px;margin-top:4px;padding:10px 12px;border:1px solid #93a9c2;border-radius:10px;background:#fff;font-weight:400;font-size:17px}
+.miss{border:2px solid var(--red)!important;background:#fff4f4!important}h3.miss{padding:8px;border-radius:8px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:24px;height:24px;min-height:0;flex:none}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}.line{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.soft{color:var(--soft)}.note{font-size:16px}.sec{font-size:19px;font-weight:700;margin:24px 2px 10px}.big{font-size:58px;font-weight:700;line-height:1;color:var(--blue)}
+.bar{height:12px;border-radius:8px;background:#e1ebf5;overflow:hidden}.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--ice))}
+.tag{display:inline-block;border-radius:20px;padding:3px 12px;font-size:15px;font-weight:600;background:#e4effb;color:var(--blue)}.tag.ok{background:#dff4e8;color:#14683b}.tag.wait{background:#ffeedd;color:#8f3f00}.tag.no{background:#fde4e6;color:#a90716}
+.msg{border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#dff4e8;color:#0f5730}.msg.bad{background:#ffeedd;color:#7d3700}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.date{text-align:center;color:var(--soft);font-size:16px;line-height:1.15}.date b{display:block;font-size:30px;color:var(--ink)}.row.now .date b,.row.now .date{color:var(--red)}.it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}.it+.it{margin-top:8px}.it.dark{background:var(--night);color:#fff;border-color:var(--night)}.it.dark .soft{color:#c9d8ee}.it.free{background:none;border-style:dashed;color:var(--soft)}
+.chk{display:flex;align-items:center;gap:12px;min-height:48px;font-size:18px;font-weight:400;border-top:1px solid var(--line)}.chk input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:var(--blue)}
+.unit{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f7fbfe}.ph{display:flex;flex-wrap:wrap;gap:8px}.ph button{position:relative;border:0;padding:0;background:none}.ph img{width:92px;height:92px;object-fit:cover;border-radius:10px;display:block}.ph span{position:absolute;right:2px;top:2px;background:#fff;color:var(--red);border-radius:50%;width:26px;height:26px;font-weight:700}
+canvas{display:block;width:100%;height:150px;border:1px solid #93a9c2;border-radius:10px;background:#fff;touch-action:none}
+.part{display:grid;grid-template-columns:76px 88px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}.part>:last-child{grid-column:1/4}
+.now3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.now3 .card{margin:0;border-top:6px solid var(--c)}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}.grid{width:100%;min-width:860px;border-collapse:collapse;font-size:15px;table-layout:fixed}.grid th{text-align:left;padding:8px 6px;font-size:16px}.grid th:first-child{width:88px}.grid td{border-top:1px solid var(--line);border-left:1px solid var(--line);padding:5px;vertical-align:top;height:66px}.grid tr>th{border-top:1px solid var(--line)}.grid tr:first-child>th{border:0}.grid .now{color:var(--red)}.grid .grp th{font-size:15px;font-weight:600;color:var(--soft);background:#f4f8fc;padding:5px 6px}
+.ev{border-radius:8px;padding:5px 8px;margin-bottom:4px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.ev small{display:block;font-weight:500;font-size:14px}.ev.dark{background:var(--night)!important;color:#fff}.off{background:repeating-linear-gradient(45deg,#e3ebf3 0 8px,#f5f8fb 8px 16px)!important}
+.no{display:inline-block;min-width:38px;text-align:center;background:var(--blue);color:#fff;border-radius:10px;padding:3px 8px;font-weight:700;margin-right:8px}.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st button{min-height:48px;border:2px solid #93a9c2;border-radius:12px;background:#fff;font-weight:600;font-size:16px;padding:4px}.st .w{background:#14783c;border-color:#14783c;color:#fff}.st .f{background:var(--red);border-color:var(--red);color:#fff}.st .x{background:#4c6180;border-color:#4c6180;color:#fff}
+.du.okk{border-left:6px solid #14783c}.du.bad{border-left:6px solid var(--red)}.du.na{border-left:6px solid #4c6180}.du.todo{border:2px solid var(--red)}.hint{color:#8f3f00;font-weight:600;font-size:16px}.hint:empty{display:none}.pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tb{width:100%;border-collapse:collapse;font-size:16px}.tb th,.tb td{text-align:left;padding:8px 5px;border-top:1px solid var(--line)}.ub{display:block;width:100%;text-align:left}a{color:var(--blue)}
+/* contract form: same look as the intervention form */
+.fxon main>div{max-width:900px}.fxon .top{background:linear-gradient(135deg,#0a1520,#1a3a5c 60%,#0f2a45)}.fxon .top h1{color:#fff}.fxon .top small{color:#c5d9ea}
+.fx{font-family:"Segoe UI",system-ui,sans-serif;color:#0f1923}.fx .sc{background:#fff;border-radius:12px;margin-bottom:14px;box-shadow:0 1px 6px rgba(0,0,0,.08)}.fx .sc>h3{background:var(--blue);color:#fff;border-radius:12px 12px 0 0;padding:10px 16px;font-size:15px;letter-spacing:.6px;text-transform:uppercase}.fx .sb{padding:14px 16px}.fx .sb>*+*{margin-top:12px}
+.fx .g{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.fx .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.fx .w2{grid-column:span 2}.fx .w3{grid-column:1/-1}
+.fx .fd{font-size:13px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#34495e;padding:8px 0;min-width:0}.fx .fd input,.fx .fd select,.fx .fd textarea{border:1.5px solid #c8d8e4;border-radius:8px;background:#f2f6f9;font-size:17px;min-height:48px;margin-top:5px;padding:10px;text-transform:none;letter-spacing:0;color:#0f1923}
+.fx .rq{border:2px solid var(--red);border-radius:10px;padding:6px 8px;background:#fff0f0;color:var(--red)}.fx .rq input,.fx .rq select,.fx .rq textarea{border-color:var(--red);background:#fff}.fx .rq.ok{border-color:#14783c;background:#f0fff5;color:#14783c}.fx .rq.ok input,.fx .rq.ok select,.fx .rq.ok textarea{border-color:#14783c}.fx .miss{box-shadow:0 0 0 3px rgba(212,10,28,.3)}
+.fx .ty{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}.fx .ty>div{position:relative;border:2px solid #c8d8e4;border-radius:10px;background:#f2f6f9;text-align:center}.fx .ty>div.on{border-color:var(--red);background:#fff0f0}.fx .ty label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 4px;font-size:13px;font-weight:700;text-transform:uppercase;color:#34495e;cursor:pointer}.fx .ty .on label{color:var(--red)}.fx .ty input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.fx .ty em{font-style:normal;font-size:26px;line-height:1}.fx .qy{display:flex;justify-content:center;align-items:center;padding-bottom:10px;font-size:18px;font-weight:700;color:var(--blue)}.fx .qy b{min-width:36px}.fx .qy button{width:40px;height:40px;border:0;border-radius:50%;background:var(--blue);color:#fff;font-size:20px;font-weight:700;line-height:1}
+.fx .bk{border:1.5px solid #c8d8e4;border-radius:10px}.fx .bh{display:flex;justify-content:space-between;background:var(--blue);color:#fff;border-radius:8px 8px 0 0;padding:9px 14px;font-size:15px;font-weight:700;text-transform:uppercase}.fx .bh span{background:rgba(255,255,255,.18);border-radius:10px;padding:1px 9px;font-size:13px;text-transform:none}.fx .bb{padding:12px}.fx .bb>*+*{margin-top:10px}
+.fx .unit{background:#f2f6f9;border:1.5px solid #c8d8e4;border-radius:8px;padding:12px}.fx .ut{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;text-transform:uppercase}
+.fx .zn{display:block;position:relative;border:2px dashed var(--red);background:#fff5f5;border-radius:10px;padding:14px;text-align:center;font-size:15px;color:#34495e;cursor:pointer}.fx .zn b{display:block;color:var(--blue)}.fx .zn i{display:block;font-style:normal;font-weight:700;color:var(--red);font-size:15px}.fx .zn.ok{border-color:#14783c;background:#f0fff5}.fx .zn.ok i{color:#14783c}.fx .zn input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.fx .ph img{width:110px;height:110px}
+.fx .pt2{border:1.5px solid #c8d8e4;border-radius:10px;overflow:hidden}.fx .part{display:grid;grid-template-columns:90px 90px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 10px;border-top:1px solid #c8d8e4;align-items:end}.fx .part:first-child{border:0}.fx .part:nth-child(even){background:#f2f6f9}.fx .part>:last-child{grid-column:auto}.fx .part .fd{padding:0}.fx .part input,.fx .part select{background:#fff}
+.fx .sg{position:relative;border:2px solid #c8d8e4;border-radius:10px;overflow:hidden;background:#f2f6f9;margin-top:6px}.fx .sg canvas{border:0;height:150px;background:#f2f6f9}.fx .rq .sg{border-color:var(--red)}.fx .rq.ok .sg{border-color:#14783c}.fx .sg button{position:absolute;top:6px;right:6px;border:0;border-radius:6px;background:#fbe3e5;color:var(--red);font-size:14px;font-weight:700;padding:8px 12px}.fx .sg input{margin:0;border:0;border-top:1.5px solid #c8d8e4;border-radius:0;background:#fff}
+.fx .ac{display:flex;gap:12px}.fx .ac .btn{flex:1;border:0;font-weight:700}.fx .ac .go{background:var(--red);color:#fff;flex:2}.fx .ac .gh{background:#c8d8e4;color:#34495e}.fx .gs{background:#fff;color:#34495e;border-color:#c8d8e4}.fx .chk{text-transform:none;font-weight:400;letter-spacing:0}
+.fx .cb{display:flex;position:relative;margin-top:5px}.fx .fd .cb input{margin:0;flex:1;min-width:0;border-right:0;border-radius:8px 0 0 8px}.fx .cb>button{width:46px;flex:none;border:1.5px solid #c8d8e4;border-left:0;border-radius:0 8px 8px 0;background:#f2f6f9;color:#34495e;font-size:20px}.fx .rq .cb>button{border-color:var(--red);background:#fff}.fx .rq.ok .cb>button{border-color:#14783c}
+.fx .cm{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:5;background:#fff;border:1.5px solid var(--red);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:300px;overflow-y:auto}.fx .cm button{display:block;width:100%;min-height:48px;text-align:left;border:0;border-bottom:1px solid #e3ebf2;background:#fff;color:#0f1923;font-size:17px;font-weight:500;padding:10px 14px}.fx .cm .on{background:#e4effb;font-weight:700}
+@media(max-width:700px){.fx .sb{padding:12px 10px}.fx .bb{padding:8px}.fx .unit{padding:10px 8px}.fx .g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fx .w2,.fx .dt,.fx .unit .g>*{grid-column:1/-1}.ed .two{grid-template-columns:minmax(0,1fr)}.fx .ty{grid-template-columns:1fr 1fr}.fx .sgs{grid-template-columns:minmax(0,1fr)}.fx .part{grid-template-columns:1fr 1fr}.fx .part>:nth-child(n+3){grid-column:1/-1!important}}
+#ov{position:fixed;inset:0;z-index:9;background:#fff;display:none;flex-direction:column}#ov.open{display:flex}#ov iframe{flex:1;width:100%;border:0}#ov div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.part input[type=number]{padding-right:4px}.part{grid-template-columns:96px 96px minmax(0,1fr)}
+@media(max-width:600px){.unit .two>label:has(select),.unit .two>label:has(input:not([type=number])){grid-column:1/-1}.part{grid-template-columns:1fr 1fr}.part>:nth-child(n+3){grid-column:1/-1!important}}
+@media(min-width:900px){.boss{grid-template:"top main" auto "nav main" 1fr / 236px minmax(0,1fr)}.boss .top{flex-direction:column;align-items:flex-start;padding:22px 20px 18px}.boss .top img{height:150px}.boss .top h1{display:none}.boss .pt{display:block;font-size:34px;font-weight:700;line-height:1.1;margin-bottom:18px}.boss nav{flex-direction:column;border:0;padding:20px 12px;gap:6px}.boss nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding:0 14px;font-size:18px}.boss main{padding:30px 34px;border-left:1px solid var(--line)}}
+
+body{grid-template:"top" auto "net" auto "inst" auto "main" 1fr "nav" auto / minmax(0,1fr)}
+#net{grid-area:net;margin-top:4px;padding:9px 18px;background:#fff3d6;color:#5c3b00;font-size:16px;font-weight:600}#net.bad{background:#fde3e3;color:#8c0a14}#net[hidden]{display:none}
+#mlsinstall{grid-area:inst;width:auto;margin:14px 14px 0}
+@media(min-width:900px){.boss{grid-template:"net net" auto "inst inst" auto "top main" auto "nav main" 1fr / 236px minmax(0,1fr)}}
+</style></head><body>
+<header class="top"><img src="logo.png" alt="MLS"><div><h1 id="title">MLS Team</h1><small id="sub"></small></div></header>
+<main id="main"><div id="view"><div class="card">Loading...</div></div></main><nav id="nav"></nav>
+<div id="ov"><div><button class="btn alt small" id="ovback">Back to my jobs</button><span class="soft note">Keep the app open until you submit.</span></div></div>
+<script>
+/* If the page cannot start, show the reason instead of "Loading...". */
+window.addEventListener("error", function (e) {
+  var v = document.getElementById("view");
+  if (!window.mlsReady && v) v.textContent = "The page could not start. Send this message to the office: " + (e.message || "unknown error") + " (line " + (e.lineno || 0) + ")";
+});
+setTimeout(function () {
+  var v = document.getElementById("view");
+  if (!window.mlsReady && v && /^Loading/.test(v.textContent)) v.textContent = window.mlsAsked ? "Still loading. The first opening can take 1 or 2 minutes, please wait." : "The page did not start. Close it and open your link again.";
+}, 20000);
+</script>
+<script src="config.js"></script><script src="queue.js"></script><script src="offline.js"></script>
+<script>window.mlsMain = () => {
+/* No double slash anywhere in this script: Google can cut the page there. */
+const KEY = window.mlsKey || "";
+const PHOTO = "image" + String.fromCharCode(47, 42); /* written apart: Google can read it as a comment */
+const ICON = {
+  today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  forms:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>', leave:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>', links:'<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/>'
+};
+ICON.asks = '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'; ICON.req = ICON.leave; ICON.done = ICON.forms; ICON.units = '<rect x="3" y="5" width="18" height="8" rx="2"/><path d="M6 10h12M8 16v3M12 16v4M16 16v3"/>';
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const WORKS = {installation:"Installation",repair:"Repair",service:"Service",gas:"Gas refill",other:"Other"};
+const CHECKS = ["Filters cleaned","Indoor coil cleaned","Outdoor coil cleaned","Drain tested, no leak","Electrical connections checked","Remote control and modes tested"];
+const BRANDS = ["Hisense","LG","Samsung","Daikin","Panasonic","Mitsubishi","Carrier","Gree","Midea","Kenstar","McQuay","Fujitsu","Scanfrost"];
+const GASES = ["R-410A","R-22","R-32","R-134a","R-407C"], HP = ["1","1.5","2","2.5","3","4","5","6","7","7.5","8","9","10","11","12","13","14","15"];
+const PICK = {get client() { return Object.keys(D.customers); }, location:["Victoria Island","Ikoyi","Lekki Phase 1","Oniru","Ajah","Airport road","Ikeja","Lagos Island"], brand:BRANDS, gas:GASES, hp:HP};
+const PARTS = ["1/4 & 3/8 pipe (m)", "1/2 & 1/4 pipe (m)", "3/8 pipe (m)", "5/8 pipe (m)", "1/4 & 3/8 armaflex", "1/2 & 1/4 armaflex", "Armaflex 5/8", "Kit Pipe", "R22 (g)", "R410 (g)", "R32 (g)", "Flushing Gaz", "Nitrogen", "Capacitor", "Fan motor", "Compressor", "Contactor", "AVS", "Electronic Card", "Electric Cable 3 Core (m)", "Electric Cable 4 Core 2.5 mm2 (m)", "Hanger", "Bracket", "Connector Wago", "black insulation tape", "Wrapping tape", "Cable tie", "Drain pipe (m)", "Junction Box", "Socket", "Capillary 3m", "Filter", "Indoor Valve", "Remote control"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s === null || s === undefined ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let D = null, tab = "", note = "", bad = false, busy = false, F = null, missing = [], monday = "", timer = null;
+/* on a tablet, the offline part replaces the link to Google and the storage */
+const box = window.mlsBox || localStorage, pack = window.mlsBox ? box.pack : JSON.stringify, unpack = window.mlsBox ? box.unpack : JSON.parse;
+const call = window.mlsCall || ((fn, ...a) => new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](KEY, ...a)));
+const errText = e => String(e && e.message || e).replace(/^(Error|Exception): /, "");
+const at = d => new Date(d + "T12:00:00Z");
+const fmt = (d, o) => at(d).toLocaleDateString(D && D.boss ? "fr-FR" : "en-GB", Object.assign({timeZone:"UTC"}, o || {weekday:"long",day:"numeric",month:"long"}));
+const sh = d => fmt(d, {weekday:"short",day:"numeric",month:"short"});
+const add = (d, n) => { const x = at(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const jobs = (d, who) => D.jobs.filter(j => j.day === d && (!who || j.team.includes(who)));
+const off = (who, d) => D.away.some(x => x.who === who && x.day === d) || D.leave.some(l => l.who === who && l.status === "Accepted" && l.from <= d && d <= l.to);
+const hours = j => j.from ? j.from + " to " + j.to + (j.night ? " (night)" : "") : "All day";
+const ST = {Waiting:["wait","En attente"],Accepted:["ok","Accepté"],Refused:["no","Refusé"]};
+const tabs = () => D.boss ? {team:"Équipe",asks:"Demandes",units:"Unités",req:"Congés",done:"Fiches",links:"Liens"} : D.office ? {team:"Planning",asks:"Client requests",leave:"Days off"} : D.helper ? {today:"Today",week:"My week",leave:"Days off"} : {today:"Today",week:"My week",forms:"Forms",units:"Units",leave:"Days off"};
+const msg = () => note ? `<p class="msg${bad ? " bad" : ""}" role="status">${esc(note)}</p>` : "";
+
+function formButton(j) {
+  if (j.check) return checkButtons();
+  const k = j.site.contract ? "form" : "int", again = k === "form" ? draft(j.id) : INT && INT.id === j.id || iDraft(j.id);
+  if (D.sent.includes(j.id)) return `<p><span class="tag ok">Form sent</span></p><button class="btn alt" data-${k}="${esc(j.id)}">Send another form</button>`;
+  return `<button class="btn" data-${k}="${esc(j.id)}">${again ? "Continue my form" : k === "form" ? "Open maintenance form" : "Open intervention form"}</button>`;
+}
+const mates = j => j.team.filter(x => x !== D.me);
+const card = (j, btn) => `<div class="card job stack${btn ? "" : " plain"}${btn && j.night ? " night" : ""}"><p class="time">${hours(j)}</p><h3>${esc(j.client)}</h3><p class="dim">${esc(j.title)}</p>${j.place ? `<p>${esc(j.place)}</p>` : ""}${j.notes.trim() ? `<p class="dim">${esc(j.notes)}</p>` : ""}${mates(j).length ? `<div class="mates">${mates(j).map(x => `<span class="who">${D.helper ? "With" : "Helper:"} ${esc(x)}</span>`).join("")}</div>` : ""}${btn && !D.helper ? formButton(j) : ""}</div>`;
+const none = t => `<div class="card soft">${t}</div>`;
+const dayOff = '<div class="card off"><b>Day off</b></div>';
+
+const V = {
+  today() {
+    const t = D.today, n = add(t, 1), m = D.me;
+    return (off(m, t) ? dayOff : jobs(t).map(j => card(j, true)).join("") || none("No job today."))
+      + '<p class="sec">Tomorrow</p>' + (off(m, n) ? dayOff : jobs(n).map(j => card(j)).join("") || none("No job tomorrow."));
+  },
+  week() {
+    let h = "";
+    for (let d = D.today; d <= add(D.today, 7) && d <= add(D.monday, 13); d = add(d, 1)) {
+      if (!at(d).getUTCDay() && !jobs(d).length) continue;
+      h += `<div class="row${d === D.today ? " now" : ""}"><div class="date">${fmt(d, {weekday:"short"})}<b>${at(d).getUTCDate()}</b>${fmt(d, {month:"short"})}</div><div>` + (off(D.me, d) ? '<div class="it off"><b>Day off</b></div>' : jobs(d).map(j => `<div class="it${j.night ? " dark" : ""}"><b>${esc(j.client)}</b><div class="soft note">${hours(j)}${mates(j).length ? ", with " + esc(mates(j).join(", ")) : ""}</div></div>`).join("") || '<div class="it free">No job</div>') + "</div></div>";
+    }
+    return h;
+  },
+  asks() { return asksView(); },
+  daily() { return dailyView(); },
+  units() { return EDIT ? editView() : H ? historyView() : unitsView(); },
+  forms() {
+    const a = add(D.today, -2), l = D.jobs.filter(j => !j.check && j.day >= a && j.day <= D.today).reverse();
+    return msg() + (window.mlsOutbox ? mlsOutbox() : "") + `<div class="card"><h3>Daily check</h3><p class="soft">Monday to Friday: temperatures, working or not, and filters.</p>${checkButtons()}</div><p class="sec">Jobs</p>` + (l.map(j => `<div class="card stack"><div class="line"><h3>${esc(j.client)}</h3><span class="soft">${sh(j.day)}</span></div>${formButton(j)}</div>`).join("") || none("No planned job to report."))
+      + `<p class="sec">Job not in the planning</p><div class="two"><button class="btn alt" data-form="">${draft("") ? "Continue: contract customer" : "Customer with a contract"}</button><button class="btn alt" data-int="">${INT && !INT.id || iDraft("") ? "Continue: no contract" : "Customer without a contract"}</button></div>`;
+  },
+  leave() {
+    return `<div class="card">${D.left === null ? "<b>Your number of days is not set yet.</b> Ask the office." : `<div class="line"><div><span class="big">${D.left}</span> days left</div><span class="soft">of ${D.year} this year</span></div><div class="bar" style="margin-top:14px"><b style="width:${Math.max(0, Math.min(100, D.left / (D.year || 1) * 100))}%"></b></div>`}</div>
+      <div class="card stack"><h3>Ask for days off</h3><p class="soft">Ask at least one month before. First possible day: <b>${fmt(D.firstLeave)}</b>. the office must accept your request.</p><div class="two"><label>First day<input type="date" id="a" min="${D.firstLeave}"></label><label>Last day<input type="date" id="b" min="${D.firstLeave}"></label></div><label>Reason (optional)<input id="why" maxlength="100"></label>${msg()}<button class="btn" id="ask">Send to the office</button></div>`
+      + D.leave.slice().reverse().map(l => `<div class="card line"><span>${sh(l.from)} to ${sh(l.to)} <span class="soft">(${l.days} day${l.days > 1 ? "s" : ""})</span></span><span class="tag ${ST[l.status][0]}">${l.status}</span></div>`).join("");
+  },
+  team() {
+    const days = [0,1,2,3,4,5,6].map(i => add(D.monday, i)).filter((d, i) => i < 6 || jobs(d).length), t = D.today;
+    const slot = j => j.check ? L("Contrôle", "Daily check") : j.from ? j.from + L(" à ", " to ") + j.to : L("Journée", "All day");
+    const ev = (j, p) => `<div class="ev${j.night ? " dark" : ""}" style="background:${D.colors[p]}">${esc(j.client)}<small>${j.night ? L("Nuit, ", "Night, ") : ""}${slot(j)}</small>${D.sent.includes(j.id) ? "<small>✓ " + L("fiche reçue", "form received") + "</small>" : ""}</div>`;
+    const line = p => `<tr><th>${esc(p.name)}</th>${days.map(d => off(p.name, d) ? '<td class="off"><b>' + L("Congé", "Day off") + '</b></td>' : `<td>${jobs(d, p.name).map(j => ev(j, p.name)).join("")}</td>`).join("")}</tr>`;
+    const group = (name, helper) => `<tr class="grp"><th colspan="${days.length + 1}">${name}</th></tr>` + D.team.filter(p => !p.office && p.helper === helper).map(line).join("");
+    const now = days.includes(t) ? '<p class="sec" style="margin-top:0">' + L("Aujourd'hui", "Today") + '</p><div class="now3">' + D.team.filter(p => !p.helper && !p.office).map(p => `<div class="card stack" style="--c:${D.colors[p.name]}"><h3>${esc(p.name)}</h3>${off(p.name, t) ? "<p>" + L("En congé", "Day off") + "</p>" : jobs(t, p.name).map(j => `<p><b>${esc(j.client)}</b><br><span class="soft">${slot(j)}${j.team.length > 1 ? L(", avec ", ", with ") + esc(j.team.slice(1).join(", ")) : ""}</span></p>`).join("") || '<p class="soft">' + L("Rien de prévu", "Nothing planned") + '</p>'}</div>`).join("") + "</div>" : "";
+    return msg() + now + `<div class="line" style="margin:26px 0 12px"><b style="font-size:21px">${L("Semaine du", "Week of")} ${fmt(D.monday, {day:"numeric",month:"long"})}</b><span><button class="btn alt small" data-week="-7">${L("Précédente", "Previous")}</button> <button class="btn alt small" data-week="7">${L("Suivante", "Next")}</button></span></div>
+      <div class="scroll"><table class="grid"><tr><th></th>${days.map(d => `<th class="${d === t ? "now" : ""}">${fmt(d, {weekday:"short",day:"numeric"})}</th>`).join("")}</tr>${group(L("Techniciens", "Technicians"), false)}${group("Helpers", true)}</table></div>`;
+  },
+  req() {
+    const clash = l => { const c = D.clash[l.id];
+      return c === undefined ? "" : c === null ? '<p class="msg bad">Agenda illisible : impossible de vérifier les chantiers.</p>'
+        : c.length ? `<p class="msg bad">Attention, déjà prévu : ${c.map(x => esc(x.client) + " le " + fmt(x.day, {day:"numeric",month:"short"})).join(", ")} : il faut un remplaçant.</p>` : '<p class="msg">Aucun chantier prévu ces jours-là.</p>'; };
+    const wait = l => l.status === "Waiting", o = D.leave.slice().sort((x, y) => wait(y) - wait(x) || y.from.localeCompare(x.from));
+    return msg() + (o.map(l => { const p = D.team.find(x => x.name === l.who) || {left:null};
+      return `<div class="card stack"><div class="line"><h3>${esc(l.who)}</h3><span class="tag ${ST[l.status][0]}">${ST[l.status][1]}</span></div><p>Du ${sh(l.from)} au ${sh(l.to)}, ${l.days} jour${l.days > 1 ? "s" : ""}${l.reason ? ". Motif : " + esc(l.reason) : ""}</p>${wait(l) ? `<p class="soft">${p.left === null ? "Solde non renseigné" : "Reste " + p.left + " jours avant cette demande"}</p>${clash(l)}<div class="two"><button class="btn" data-yes="${esc(l.id)}">Accepter</button><button class="btn red" data-no="${esc(l.id)}">Refuser</button></div>` : ""}</div>`; }).join("") || none("Aucune demande de congé."))
+      + '<p class="sec">Jours de congé par personne</p>' + D.team.map((p, i) => `<div class="card stack"><div class="line"><h3>${esc(p.name)}</h3><span>${p.left === null ? '<span class="soft">À remplir</span>' : "<b>" + p.left + "</b> jours restants"}</span></div><div class="two"><label>Jours par an<input id="y${i}" inputmode="decimal" value="${p.year === null ? "" : p.year}"></label><label>Déjà pris avant l'application<input id="t${i}" inputmode="decimal" value="${p.taken || ""}"></label></div><button class="btn alt" data-bal="${i}">Enregistrer</button></div>`).join("");
+  },
+  done() {
+    return D.reports.map(r => `<div class="card line"><span><b>${esc(r.client)}</b><br><span class="soft">${sh(r.day)}, ${esc(r.who)}, ${esc(r.wo)}</span></span><a class="btn alt small" target="_blank" rel="noopener" href="${esc(r.file)}">Ouvrir</a></div>`).join("") || none("Aucune fiche reçue pour l'instant.");
+  },
+  links() {
+    return msg() + '<div class="card">Chaque personne a son lien privé : ne le donne qu\'à elle. En cas de téléphone perdu, change le lien, et l\'ancien ne marche plus.</div>'
+      + D.team.map((p, i) => `<div class="card stack"><div class="line"><h3>${esc(p.name)}</h3><span class="tag">${p.office ? "Secrétaire" : p.helper ? "Helper" : "Technicien"}</span></div><label>Lien privé<input readonly id="l${i}" value="${esc(p.link)}"></label><div class="two"><button class="btn" data-copy="${i}">Copier</button><button class="btn red" data-renew="${i}">Changer le lien</button></div>${p.helper || p.up ? `<button class="btn alt" data-role="${i}">${p.up ? "Repasser helper" : "Passer technicien"}</button>` : ""}</div>`).join("");
+  },
+  form() { return formView(); }
+};
+
+function draw(top) {
+  const T = tabs(); if (!tab || !T[tab] && (D.helper || !["form","daily"].includes(tab))) { tab = Object.keys(T)[0]; F = C = H = null; } /* the role can change while the page is open */
+  const w = D.boss ? D.leave.filter(l => l.status === "Waiting").length : 0;
+  const gone = D.boss ? (D.removals || []).length : 0;
+  const open = D.boss ? D.asks.filter(x => !x.planned).length : 0;
+  document.body.className = D.boss || D.office ? "boss" : tab === "form" ? "fxon" : ""; document.documentElement.lang = D.boss ? "fr" : "en";
+  $("title").textContent = tab === "daily" ? C.site + " daily check" : tab === "form" ? "Maintenance form" : tab === "today" ? "Hello " + D.me : T[tab];
+  $("sub").textContent = fmt(D.today);
+  $("nav").innerHTML = Object.entries(T).map(([k, v]) => `<button data-t="${k}"${k === tab || (["form","daily"].includes(tab) && k === "forms") ? ' aria-current="page"' : ""}>${svg(k)}<span>${v}${k === "req" && w || k === "asks" && open || k === "units" && gone ? "<i>" + (k === "req" ? w : k === "asks" ? open : gone) + "</i>" : ""}</span></button>`).join("");
+  $("view").innerHTML = `<h2 class="pt">${T[tab] || ""}</h2>` + (D.bad.length ? `<p class="msg bad">${D.boss ? "Agenda illisible : " : "Some plannings cannot be read: "}${esc(D.bad.join(", "))}</p>` : "") + V[tab]();
+  if (tab === "form") ["sigTech","sigClient"].forEach(pad);
+  if (top) $("main").scrollTop = 0;
+}
+async function act(fn, args, good) {
+  if (busy) return; busy = true;
+  document.querySelectorAll("#view button").forEach(b => { b.disabled = true; });
+  try { D = await call(fn, ...args); note = good; bad = false; } catch (e) { note = errText(e); bad = true; }
+  P = null; busy = false; draw();
+}
+
+/* ---------- form ---------- */
+const WAITING = " is saved on this tablet. It will be sent as soon as there is internet.";
+const thanks = (what, r) => what + (r && r.queued ? WAITING : " received by the office. Thank you.");
+const draftKey = id => "mls_form_" + D.me + "_" + id;
+function draft(id) { try { return unpack(box.getItem(draftKey(id)) || "null"); } catch (e) { return null; } }
+const savedText = () => F.saved === 2 ? "Draft saved on this device." : F.saved === 1 ? "Draft saved without the photos: send the form before closing." : "Not saved: send the form before closing this page.";
+function saveDraft() {
+  try { F.saved = 2; box.setItem(draftKey(F.job), pack(F)); }
+  catch (e) { try { F.saved = 1; box.setItem(draftKey(F.job), JSON.stringify(F, (k, v) => k === "photos" ? [] : v)); } catch (x) { F.saved = 0; } }
+  if ($("saved")) $("saved").textContent = savedText();
+}
+const unit = () => ({room:"",kind:"Split",brand:"",model:"",serial:"",btu:"",gasType:"",gas:"",temp:"",amb:"",lp:"",hp:"",amp:"",nm:false,uid:"",swap:"same",condition:"Good",desc:"",checks:[],photos:[]});
+const part = () => ({qty:"",unit:"pcs",item:"",notes:""});
+function openForm(id) {
+  const j = D.jobs.find(x => x.id === id), tech = D.techs;
+  F = (D.sent.includes(id) ? null : draft(id)) || {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 12), job:id, date:j ? j.day : D.today, client:j ? j.site.client : "", location:j ? j.site.location : "", address:j ? j.site.address : "", planned:j ? j.title : "",
+    technician:j ? j.team[0] : tech.includes(D.me) ? D.me : "", assistant:j ? j.team.slice(1).join(", ") : "", timeIn:"", timeOut:"", works:[], parts:[part()], remarks:"", techName:D.me, clientName:"", absent:false, sigTech:"", sigClient:"", saved:2};
+  if (j && !F.works.length) {
+    const t = j.title.toLowerCase(), k = /servic|clean|maint/.test(t) ? "service" : /repair/.test(t) ? "repair" : /install/.test(t) ? "installation" : "";
+    if (k) F.works.push({type:k,units:[unit()]});
+  }
+  fillClient(); missing = []; note = ""; tab = "form"; draw(true);
+}
+const get = p => p.split(".").reduce((o, k) => o && o[k], F);
+function set(p, v) { const k = p.split("."), l = k.pop(); k.reduce((o, x) => o[x], F)[l] = v; }
+const cls = p => missing.includes(p) ? ' class="miss"' : "";
+let need = new Set(), empty = new Set();
+/* a label is red when the answer is needed and empty, green when it is there */
+const fd = (l, p, body, w) => `<label class="fd${w ? " " + w : ""}${need.has(p) ? " rq" + (empty.has(p) ? "" : " ok") : ""}">${l}${need.has(p) ? " *" : ""}${body}</label>`;
+const inp = (l, p, x, w) => fd(l, p, `<input data-f="${p}"${cls(p)} value="${esc(get(p))}" ${x || ""}>`, w);
+/* a field with a list to open: choose, or type something else */
+const combo = (l, p, k, x, w) => fd(l, p, `<span class="cb"><input data-f="${p}"${cls(p)} value="${esc(get(p))}" autocomplete="off" placeholder="${x}"><button type="button" data-cb="${k}" aria-label="Open the list">&#9662;</button></span>`, w);
+function closeCombo() { const m = document.querySelector(".cm"); if (m) m.remove(); }
+function openCombo(box) {
+  const was = box.querySelector(".cm"); closeCombo(); if (was) return;
+  const m = document.createElement("span"), now = box.querySelector("input").value; m.className = "cm";
+  m.innerHTML = PICK[box.querySelector("[data-cb]").dataset.cb].map(v => `<button type="button" data-pick="${esc(v)}"${v === now ? ' class="on"' : ""}>${esc(v)}</button>`).join("");
+  box.append(m);
+}
+const sel = (l, p, o, w) => fd(l, p, `<select data-f="${p}"${cls(p)}>${o.map(v => { const [k, t] = Array.isArray(v) ? v : [v, v]; return `<option value="${esc(k)}"${k === (get(p) || "") ? " selected" : ""}>${esc(t)}</option>`; }).join("")}</select>`, w);
+const area = (l, p, x, w) => fd(l, p, `<textarea rows="3" data-f="${p}"${cls(p)} placeholder="${x || ""}">${esc(get(p))}</textarea>`, w);
+const list = (id, a) => `<datalist id="${id}">${a.map(x => `<option value="${esc(x)}">`).join("")}</datalist>`;
+const EMO = {installation:"&#127959;&#65039;", repair:"&#128296;", service:"&#129529;", gas:"&#128168;", other:"&#128203;"};
+const sec = (icon, t, body) => `<section class="sc"><h3>${icon}&nbsp; ${t}</h3><div class="sb">${body}</div></section>`;
+const KINDS = ["Split","Window","Cassette","Standing","Central","VRF","Chiller"];
+const norm = v => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+const known = name => (D.clients || []).find(x => norm(x.client) === norm(name));
+const book = () => D.sites.concat((D.clients || []).filter(x => x.units.length));
+const mySite = () => book().find(x => norm(x.client) === norm(F.client));
+const regUnit = id => book().flatMap(a => a.units).find(a => a.id === id);
+const refresh = r => { if (r.sites) D.sites = r.sites; if (r.clients) D.clients = r.clients; };
+const MEAS = ["installation","repair","service"];
+/* what we already know about the client; a text typed by hand is never replaced */
+function fillClient() {
+  const k = known(F.client) || {}, was = F.auto || {}, now = {location:k.location || D.customers[F.client] || "", address:k.address || ""};
+  ["location","address"].forEach(x => { if (now[x] && (!F[x] || F[x] === was[x])) F[x] = now[x]; else if (!now[x] && F[x] && F[x] === was[x]) F[x] = ""; });
+  F.auto = now;
+}
+function fillUnit(x, u) { Object.assign(x, {room:u.place, brand:u.brand, model:u.model, serial:u.serial, btu:u.hp, gasType:u.gas, kind:KINDS.includes(u.kind) ? u.kind : "Split"}); }
+function unitView(w, wi, u, ui) {
+  const p = `works.${wi}.units.${ui}.`, s = w.type === "service", n = 'type="number" inputmode="decimal" ', ok = u.photos.length;
+  return `<div class="unit stack"><div class="ut"><span>Unit #${ui + 1}</span>${w.units.length > 1 ? `<button class="btn red small" data-del="${wi}.${ui}">Remove</button>` : ""}</div>
+    ${unitPick(wi, ui, u)}<div class="g g2">${combo("Brand", p + "brand", "brand", "Brand")}${inp("Model", p + "model", 'placeholder="Model"')}${combo("Gas type", p + "gasType", "gas", "Gas")}${inp("Serial #", p + "serial", 'placeholder="Serial"')}${inp("Room", p + "room", 'placeholder="Kitchen"')}${combo("Capacity HP", p + "btu", "hp", "HP")}${sel("Type of unit", p + "kind", KINDS)}${inp("Gas added (grams, 0 if none)", p + "gas", n + 'min="0" placeholder="0"')}${s ? inp("Room temp. (°C)", p + "amb", n + 'step="0.1"') + inp("Supply air (°C)", p + "temp", n + 'step="0.1"') : ""}${MEAS.includes(w.type) ? inp("Low pressure LP (bar)", p + "lp", n + 'step="any"') + inp("High pressure HP (bar), if available", p + "hp", n + 'step="any"') + inp("Current (Ampere)", p + "amp", n + 'step="any"') : ""}</div>
+    ${MEAS.includes(w.type) ? `<label class="chk"><input type="checkbox" data-nm="${wi}.${ui}"${u.nm ? " checked" : ""}>Pressure and current could not be measured</label>` : ""}
+    ${s ? "<div>" + CHECKS.map(c => `<label class="chk"><input type="checkbox" data-c="${wi}.${ui}" value="${c}"${u.checks.includes(c) ? " checked" : ""}>${c}</label>`).join("") + "</div>" : ""}
+    ${sel("Condition after work", p + "condition", ["Good","Repair needed","To replace"])}${area("Unit description", p + "desc", "Describe work done on this unit")}
+    <label class="zn${ok ? " ok" : ""}"><b>&#128247; Tap to add photos</b><i>${ok ? "&#10003; " + ok + " photo" + (ok > 1 ? "s" : "") + (ok < 6 ? ", tap to add more" : "") : "At least 1 photo required"}</i><input type="file" accept="${PHOTO}" multiple data-up="${wi}.${ui}"${cls(p + "photos")}></label>
+    <div class="ph">${u.photos.map((x, i) => `<button data-ph="${wi}.${ui}.${i}" aria-label="Remove photo ${i + 1}"><img src="${x}" alt="Photo ${i + 1}"><span>×</span></button>`).join("")}</div></div>`;
+}
+function signBox(l, id, name) {
+  const done = F[id] && String(F[name]).trim();
+  return `<div class="fd rq${done ? " ok" : ""}" data-box="${id}.${name}">${l} *<div class="sg"><canvas id="${id}"${cls(id)}></canvas><button data-clear="${id}">Clear</button><input data-f="${name}"${cls(name)} value="${esc(F[name])}" placeholder="${id === "sigClient" && known(F.client) && known(F.client).contact ? "Print name (last time: " + esc(known(F.client).contact) + ")" : "Print name"}" aria-label="${l} name"></div></div>`;
+}
+function formView() {
+  need = new Set(check(true)); empty = new Set(check());
+  const tile = ([k, v]) => { const wi = F.works.findIndex(w => w.type === k), on = wi >= 0; return `<div${on ? ' class="on"' : ""}><label><input type="checkbox" data-w="${k}"${on ? " checked" : ""}><em>${EMO[k]}</em>${v}</label>${on ? `<div class="qy"><button data-less="${wi}" aria-label="One unit less">&minus;</button><b>${F.works[wi].units.length}</b><button data-add="${wi}" aria-label="One unit more">+</button></div>` : ""}</div>`; };
+  return `<div class="fx"><button class="btn alt" data-t="forms">Back to my jobs (my draft is kept)</button><p class="soft note" id="saved" style="margin:8px 2px">${savedText()}</p>
+  ${sec("&#128100;", "Client information", `<div class="g">${combo("Client name", "client", "client", "Choose the client", "w2")}${inp("Date", "date", 'type="date"', "dt")}${sel("Technician", "technician", ["", ...D.techs])}${sel("Helper", "assistant", [["","None"], ...new Set(D.helpers.concat(F.assistant ? [F.assistant] : []))])}${inp("Arrival time", "timeIn", 'type="time"')}${inp("Departure time", "timeOut", 'type="time"')}${inp("Address", "address", 'placeholder="Street, building, apartment"', "w3")}${F.planned ? `<div class="fd w3">Planned work (from office)<p style="text-transform:none;font-weight:400;font-size:17px;letter-spacing:0;background:#fff8e6;border:1.5px solid #c8d8e4;border-radius:8px;padding:10px;margin-top:5px;color:#0f1923">${esc(F.planned)}</p></div>` : ""}${combo("Location", "location", "location", "Select or type location", "w3")}</div>`)}
+  ${sec("&#128295;", "Type of work", `<p class="soft note">Select one or more work types. Use + and &minus; to set the number of A/C units.</p><div class="rq${F.works.length ? " ok" : ""}"><div class="ty${missing.includes("works") ? " miss" : ""}">${Object.entries(WORKS).map(tile).join("")}</div></div>`)}
+  ${sec("&#10052;&#65039;", "Equipment details", F.works.map((w, wi) => `<div class="bk"><div class="bh">${EMO[w.type]} ${WORKS[w.type]}<span>${w.units.length} unit${w.units.length > 1 ? "s" : ""}</span></div><div class="bb">${w.units.map((u, ui) => unitView(w, wi, u, ui)).join("")}${area("Description - " + WORKS[w.type] + " (optional)", `works.${wi}.desc`, "General description of the work")}</div></div>`).join("") || '<p class="soft" style="text-align:center">Select a work type above to add equipment details</p>')}
+  ${sec("&#128722;", "Parts &amp; materials used", `<div class="pt2">${F.parts.map((x, i) => `<div class="part">${inp("Qty", `parts.${i}.qty`, 'type="number" min="0" step="any" inputmode="decimal"')}${sel("Unit", `parts.${i}.unit`, ["pcs","m","g","kg","roll"])}${inp("Item", `parts.${i}.item`, 'list="lp" placeholder="Select or type item"')}${inp("Notes (unit / location)", `parts.${i}.notes`, 'placeholder="Unit #2, kitchen"')}</div>`).join("")}</div><button class="btn small gs" id="addpart">+ Add row</button>${area("Remarks for the office (optional)", "remarks")}`)}
+  ${sec("&#9989;", "Signatures", `<div class="g g2 sgs">${signBox("Technician", "sigTech", "techName")}${F.absent ? "" : signBox("Client", "sigClient", "clientName")}</div><label class="chk"><input type="checkbox" id="absent"${F.absent ? " checked" : ""}>Client absent, no signature</label>`)}
+  ${msg()}<div class="ac"><button class="btn gh" id="reset">Reset</button><button class="btn go" id="send">&#9989; Submit</button></div></div>`
+  + list("lp", PARTS);
+}
+function pad(id) {
+  const c = $(id); if (!c) return;
+  c.width = c.offsetWidth || 400; c.height = 150;
+  const g = c.getContext("2d"); g.lineWidth = 2.5; g.lineCap = "round"; g.strokeStyle = "#14212e";
+  if (F[id]) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, c.width, 150); im.src = F[id]; }
+  let on = false;
+  const xy = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.onpointerdown = e => { on = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} g.beginPath(); g.moveTo(...xy(e)); };
+  c.onpointermove = e => { if (on) { g.lineTo(...xy(e)); g.stroke(); } };
+  c.onpointerup = c.onpointercancel = () => { if (!on) return; on = false; F[id] = c.toDataURL("image/png"); c.classList.remove("miss"); missing = missing.filter(m => m !== id); paint(c); saveDraft(); };
+}
+function shrink(file) {
+  return new Promise((ok, ko) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", .65)); };
+    im.onerror = () => ko(new Error("This photo cannot be read."));
+    im.src = u;
+  });
+}
+/* all = every needed field, otherwise only the empty ones */
+function check(all) {
+  const m = [], need = p => { if (all || !String(get(p) || "").trim()) m.push(p); }, numbered = !!mySite(), daily = D.sites.some(x => x.client === F.client);
+  ["client","date","location","timeIn","timeOut","technician","techName"].forEach(need);
+  if (!F.works.length) m.push("works");
+  F.works.forEach((w, i) => w.units.forEach((u, k) => {
+    const p = `works.${i}.units.${k}.`, fresh = u.uid === "new" || u.swap === "new", list = ["desc"];
+    if (w.type !== "other" && w.type !== "service" || fresh && daily) list.push("brand","model","serial","btu","gasType");
+    else if (fresh) list.push("brand");
+    if (w.type !== "other" || numbered) list.push("room");
+    if (numbered) list.push("uid");
+    if (numbered && u.uid && u.uid !== "new") list.push("swap");
+    if (MEAS.includes(w.type) && !u.nm) list.push("lp","amp");
+    list.forEach(x => need(p + x));
+    if (all || !u.photos.length) m.push(p + "photos");
+  }));
+  F.parts.forEach((x, i) => { if (x.item.trim() && !x.qty) m.push(`parts.${i}.qty`); if (x.qty && !x.item.trim()) m.push(`parts.${i}.item`); });
+  if (all || !F.sigTech) m.push("sigTech");
+  if (!F.absent) { need("clientName"); if (all || !F.sigClient) m.push("sigClient"); }
+  return m;
+}
+async function sendForm() {
+  if (busy) return;
+  missing = check();
+  if (missing.length) { note = missing.length + " field(s) missing, shown in red."; bad = true; draw(); const e = document.querySelector(".miss"); if (e) e.scrollIntoView({block:"center"}); return; }
+  busy = true; $("send").disabled = true; $("send").textContent = "Sending, please wait...";
+  const f = F;
+  try {
+    const r = await call("sendReport", f);
+    clearTimeout(timer);
+    try { box.removeItem(draftKey(f.job)); } catch (e) {}
+    if (f.job) D.sent.push(f.job);
+    refresh(r);
+    F = null; note = thanks("Form" + (r.wo ? " " + r.wo : ""), r); bad = false; tab = "forms"; busy = false; draw(true);
+  } catch (e) { busy = false; note = errText(e) + " Your form is still here: try again."; bad = true; draw(); }
+}
+
+/* ---------- units, daily check, history ---------- */
+let C = null, H = null, EDIT = null, site = "", cMiss = [];
+const L = (fr, en) => D.boss ? fr : en;
+const siteOf = c => D.sites.find(x => x.code === c);
+const uName = u => [u.brand, u.model].filter(x => x).join(" "), uPlace = u => u.place || L("Pièce à compléter", "Room missing");
+/* restaurants with numbered units: choose the number, the rest is filled */
+function unitPick(wi, ui, u) {
+  const s = mySite(); if (!s) return "";
+  const p = `works.${wi}.units.${ui}.`, old = u.uid && u.uid !== "new" ? regUnit(u.uid) : null;
+  return fd("Unit number", p + "uid", `<select data-u="${wi}.${ui}"${cls(p + "uid")}><option value="">Choose the unit</option><option value="new"${u.uid === "new" ? " selected" : ""}>+ New unit, not in the list</option>${s.units.filter(x => x.active || x.id === u.uid).map(x => `<option value="${esc(x.id)}"${x.id === u.uid ? " selected" : ""}>${esc([x.id, x.place, uName(x)].filter(t => t).join(", "))}${x.active ? "" : " (removed)"}</option>`).join("")}</select>`)
+    + (old ? sel("Is it still the same unit?", p + "swap", [["","Choose"],["same","Yes, the same unit"],["new","No, replaced by another"]]) : "")
+    + (old && old.meas && u.swap !== "new" ? `<p class="soft note">Last time, ${esc(old.meas)}</p>` : "")
+    + (u.uid === "new" ? '<p class="hint">Write the details of the new unit. It gets its number when you submit.</p>' : u.swap === "new" ? `<p class="hint">Write the details of the NEW unit. The old one (${esc(uName(old || {}))}) stays in the history.</p>` : old ? '<p class="soft note">Something is wrong or missing? Correct it here: the list is updated when you submit.</p>' : "");
+}
+const cKey = s => "mls_daily_" + D.me + "_" + s;
+const cDraft = s => { try { return unpack(box.getItem(cKey(s)) || "null"); } catch (e) { return null; } };
+function checkButtons() {
+  return D.sites.map(s => { const d = s.done.find(x => x.day === D.today), n = s.units.filter(u => u.due).length;
+    return `<button class="btn${d ? " alt" : ""}" style="margin-top:10px" data-daily="${s.code}">${s.code}: ${d ? "done today" + (d.by ? " by " + esc(d.by) : "") : cDraft(s.code) ? "continue the check" : "start the check"}${n ? `<br><small>${n} filter${n > 1 ? "s" : ""} to clean</small>` : ""}</button>`; }).join("");
+}
+function openDaily(code) {
+  const old = cDraft(code);
+  C = old && (old.date === D.today || confirm("You did not send your " + code + " check of " + sh(old.date) + ". OK: continue it. Cancel: delete it and start a new one.")) ? old
+    : {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 12), site:code, date:D.today, rows:{}, filters:[], remarks:""};
+  cMiss = []; note = ""; tab = "daily"; draw(true);
+}
+function saveDaily() {
+  try { box.setItem(cKey(C.site), pack(C)); }
+  catch (e) { try { box.setItem(cKey(C.site), JSON.stringify(C, (k, v) => k === "photos" ? [] : v)); } catch (x) {} }
+}
+const cUnits = () => siteOf(C.site).units.filter(u => u.active);
+const cRow = no => C.rows[no] = C.rows[no] || {amb:"", sup:"", st:"", note:"", photos:[]};
+const val = v => Number(String(v).replace(",", "."));
+const badTemp = v => String(v).trim() === "" || isNaN(val(v)) || val(v) < -10 || val(v) > 45;
+function lacks(u) {
+  const r = cRow(u.no);
+  if (!r.st) return "Choose Working, Fault or No access.";
+  if (r.st === "f" && !r.note.trim()) return "Describe the fault.";
+  if (r.st === "w" && u.temp && (badTemp(r.amb) || badTemp(r.sup))) return "Write both temperatures (between -10 and 45).";
+  if (r.st === "f" && [r.amb, r.sup].some(v => String(v).trim() && badTemp(v))) return "Check the temperatures.";
+  return "";
+}
+function hint(u) {
+  const r = cRow(u.no); if (!u.temp || r.st === "x" || badTemp(r.sup)) return "";
+  if (!badTemp(r.amb) && val(r.sup) >= val(r.amb)) return "The air is not colder than the room. Measure again. If it is right, choose Fault.";
+  if (u.usual !== null && val(r.sup) >= u.usual + 5) return "Usually " + u.usual + " °C here. Measure again. If it is right, choose Fault.";
+  return "";
+}
+function dailyUnit(u) {
+  const r = cRow(u.no), miss = cMiss.includes(u.no) ? lacks(u) : "", l = u.last, b = (k, t) => `<button data-st="${u.no}.${k}" class="${r.st === k ? k : ""}" aria-pressed="${r.st === k}">${t}</button>`;
+  return `<div class="card stack du ${miss ? "todo" : {w:"okk",f:"bad",x:"na"}[r.st] || ""}" id="du${u.no}"><div><span class="no">${u.no}</span><b>${esc(u.place)}</b><div class="soft note" style="margin-top:4px">${esc(uName(u))}${u.usual !== null ? ", usually " + u.usual + " °C" : ""}</div></div>
+    ${l && l[3] === "f" ? `<p class="hint">Fault on ${sh(l[0])}: ${esc(l[4] || "")}</p>` : ""}
+    ${u.temp && r.st !== "x" ? `<div class="two"><label>Room (°C)<input inputmode="decimal" data-r="${u.no}.amb" value="${esc(r.amb)}"></label><label>Supply air (°C)<input inputmode="decimal" data-r="${u.no}.sup" value="${esc(r.sup)}"></label></div>` : ""}
+    <p class="hint" id="hi${u.no}">${hint(u)}</p><div class="st">${b("w", "Working")}${b("f", "Fault")}${b("x", "No access")}</div>
+    ${r.st === "f" ? `<label>What is the fault?<textarea rows="2" data-r="${u.no}.note">${esc(r.note)}</textarea></label><div class="ph">${r.photos.map((x, i) => `<button data-dph="${u.no}.${i}" aria-label="Remove photo ${i + 1}"><img src="${x}" alt="Photo ${i + 1}"><span>×</span></button>`).join("")}</div><label>Photos (up to 3)<input type="file" accept="${PHOTO}" multiple data-dup="${u.no}"></label>` : ""}
+    ${miss ? `<p class="hint">${miss}</p>` : ""}</div>`;
+}
+const count = () => { const a = cUnits(); return a.filter(u => !lacks(u)).length + " of " + a.length + " units done"; };
+function dailyView() {
+  const f = cUnits().filter(u => u.filter), one = u => { const on = C.filters.includes(u.id), w = u.filter === "weekly" ? "week" : "month";
+    return `<label class="chk"><input type="checkbox" data-fl="${esc(u.id)}"${on ? " checked" : ""}><span><b>Unit ${u.no}</b>, ${esc(u.place)} <span class="soft">(every ${w})</span><br><span class="${u.due ? "hint" : "soft note"}">${u.due ? "To clean this " + w : "Cleaned on " + sh(u.clean)}</span></span></label>`; };
+  return `<button class="btn alt" data-t="forms">Back (my draft is kept)</button><div class="card stack" style="margin-top:12px"><div class="line"><h3>${esc(siteOf(C.site).client)}</h3><span class="tag" id="cnt">${count()}</span></div><label>Date<input type="date" id="cdate" value="${C.date}" min="${add(D.today, -3)}" max="${D.today}"></label></div>
+    ${f.length ? `<div class="card"><h3>Filters cleaned today</h3>${f.map(one).join("")}</div>` : ""}${cUnits().map(dailyUnit).join("")}
+    <div class="card stack"><label>Remarks (optional)<textarea rows="2" id="crem">${esc(C.remarks)}</textarea></label>${msg()}<button class="btn" id="dsend">Send the check</button></div>`;
+}
+const redraw = no => { const u = cUnits().find(x => x.no === no), e = $("du" + no); if (e) e.outerHTML = dailyUnit(u); $("cnt").textContent = count(); };
+async function sendDaily() {
+  cMiss = cUnits().filter(lacks).map(u => u.no);
+  if (cMiss.length) { note = cMiss.length + " unit(s) not finished, shown in red."; bad = true; draw(); $("du" + cMiss[0]).scrollIntoView({block:"center"}); return; }
+  const late = cUnits().filter(u => u.due && u.filter === "weekly" && !C.filters.includes(u.id));
+  if (at(C.date).getUTCDay() === 5 && late.length && !confirm("It is Friday and these filters are not cleaned this week: unit " + late.map(u => u.no).join(", ") + ". Send anyway?")) return;
+  busy = true; $("dsend").disabled = true; $("dsend").textContent = "Sending, please wait...";
+  const c = C;
+  try {
+    const r = await call("sendDaily", c); clearTimeout(timer);
+    if (Array.isArray(r)) D.sites = r; else { const s = siteOf(c.site); if (!s.done.some(x => x.day === c.date)) s.done.push({day:c.date, by:D.me}); s.units.forEach(u => { if (c.filters.includes(u.id)) { u.clean = c.date; u.due = false; } }); }
+    try { box.removeItem(cKey(c.site)); } catch (e) {}
+    C = null; note = thanks(c.site + " check", r); bad = false; tab = "forms"; busy = false; draw(true);
+  } catch (e) { busy = false; note = errText(e) + " Your check is still here."; bad = true; draw(); $("dsend").scrollIntoView({block:"center"}); }
+}
+const ustate = u => u.ask && u.active ? `<span class="tag wait">${L("Suppression demandée", "Removal asked")}</span>` : !u.active ? `<span class="tag">${L("Retirée", "Removed")}</span>` : !u.last ? "" : u.last[3] === "f" ? `<span class="tag no">${L("Panne", "Fault")}</span>` : u.last[3] === "x" ? `<span class="tag wait">${L("Pas d'accès", "No access")}</span>` : `<span class="tag ok">${u.last[2] === null ? "OK" : u.last[2] + " °C"}</span>`;
+function unitsView() {
+  const all = D.sites.concat((D.clients || []).filter(x => !siteOf(x.code) && (D.boss || x.units.length))), more = all.filter(x => !x.done); if (!all.some(x => x.code === site)) site = D.sites[0].code;
+  const s = all.find(x => x.code === site), live = !!s.done, today = live && s.done.some(x => x.day === D.today), we = [0, 6].includes(at(D.today).getUTCDay()), due = s.units.filter(u => u.due);
+  const on = s.units.filter(u => u.active), out = D.boss ? s.units.filter(u => !u.active) : [];
+  const wish = (D.removals || []).map(r => `<div class="card stack"><h3>Supprimer ${esc(r.unit)} ?</h3><p>${esc(r.text)}</p><p>Demandé par <b>${esc(r.by)}</b> le ${sh(r.day)} : ${esc(r.reason)}</p><div class="two"><button class="btn" data-rmyes="${esc(r.id)}">Accepter</button><button class="btn red" data-rmno="${esc(r.id)}">Refuser</button></div></div>`).join("");
+  return msg() + wish + `<div class="pick">${D.sites.map(x => `<button class="btn small${x.code === site ? "" : " alt"}" data-site="${x.code}">${x.code}</button>`).join("")}</div>${more.length ? `<label style="margin-bottom:12px">${L("Autres clients", "Other clients")}<select id="osite"><option value="">${L("Choisir", "Choose")}</option>${more.map(x => `<option value="${esc(x.code)}"${x.code === site ? " selected" : ""}>${esc(x.client)} (${x.units.length})</option>`).join("")}</select></label>` : ""}
+    <div class="card stack"><div class="line"><h3>${esc(s.client)}</h3>${live ? `<span class="tag ${today ? "ok" : we ? "" : "wait"}">${today ? L("Contrôle fait aujourd'hui", "Checked today") : we ? L("Pas de contrôle le week-end", "No check at the weekend") : L("Pas encore contrôlé aujourd'hui", "Not checked yet today")}</span>` : ""}</div>${live ? `<p class="soft">${L("Dernier contrôle : ", "Last check: ")}${s.lastDay ? sh(s.lastDay) + (s.lastBy ? ", " + esc(s.lastBy) : "") : "-"}${s.lastFile ? ` <a target="_blank" rel="noopener" href="${esc(s.lastFile)}">${L("Ouvrir le PDF", "Open the PDF")}</a>` : ""}</p>` : `<p class="soft">${esc([s.location, s.address].filter(x => x).join(", "))}</p>`}
+    ${due.length ? `<p class="hint">${L("Filtres à nettoyer : unité ", "Filters to clean: unit ")}${due.map(u => u.no).join(", ")}</p>` : ""}</div>`
+    + [on, out].map(l => (l === out && out.length ? '<p class="sec">Unités supprimées (historique gardé)</p>' : "") + l.map(u => `<button class="card ub" data-hist="${esc(u.id)}"><div class="line"><span><span class="no">${u.no}</span><b>${esc(uPlace(u))}</b></span>${ustate(u)}</div><div class="soft note" style="margin-top:4px">${esc(uName(u) || L("Marque à compléter", "Brand missing"))}${u.serial ? "" : L(", n° de série manquant", ", serial number missing")}${u.pic ? "" : L(", photo outdoor manquante", ", outdoor photo missing")}${u.last && u.last[3] === "f" ? "<br><b>" + esc(u.last[4] || "") + "</b>" : ""}</div></button>`).join("")).join("") + (s.units.length ? "" : none("Aucune unité pour ce client. Ajoute-les ici, ou le technicien les ajoute avec sa fiche.")) + (D.boss ? '<button class="btn alt" id="uadd">Ajouter une unité</button>' : "");
+}
+function historyView() {
+  const u = H.unit, n = v => v === null || v === undefined ? "-" : v + " °C", st = {w:L("Marche", "Working"), f:L("Panne", "Fault"), x:L("Pas d'accès", "No access")};
+  const work = {Installation:"Installation", Repair:L("Réparation", "Repair"), Service:L("Entretien", "Service"), "Service / Maintenance":L("Entretien", "Service"), "Gas Refill":L("Recharge de gaz", "Gas refill"), Other:L("Autre", "Other"), Replacement:L("Remplacement", "Replacement"), "New unit":L("Nouvelle unité", "New unit"), Removed:L("Supprimée", "Removed"), Correction:"Correction"};
+  const job = j => `<div class="it" style="margin-bottom:8px"><b>${sh(j.day)} ${j.day.slice(0, 4)}, ${esc(work[j.work] || j.work)}</b><br>${esc(j.text)}${j.file.startsWith("https:") ? `<br><a target="_blank" rel="noopener" href="${esc(j.file)}">${L("Ouvrir la fiche", "Open the form")}</a>` : ""}</div>`;
+  const f = [[L("Marque", "Brand"), u.brand], [L("Modèle", "Model"), u.model], [L("N° de série", "Serial"), u.serial], ["Type", u.kind], [L("Gaz", "Gas"), u.gas], ["HP", u.hp], [L("Dernières mesures", "Last measures"), u.meas]];
+  const sw = `<div class="pick" style="margin-bottom:4px">${[["", L("Fiche", "Details")], ["1", "Outdoor"]].map(([k, t]) => `<button class="btn small${(H.out || "") === k ? "" : " alt"}" data-hv="${k}"${(H.out || "") === k ? ' aria-current="true"' : ""}>${t}</button>`).join("")}</div>`;
+  if (H.out) return msg() + outdoorView(u, sw);
+  return msg() + `<button class="btn alt" id="hback">${L("Retour aux unités", "Back to the units")}</button><div class="card stack" style="margin-top:12px"><h3>${esc(u.id)}, ${esc(uPlace(u))}</h3>${sw}<table class="tb">${f.map(x => `<tr><th>${x[0]}</th><td>${x[1] ? esc(x[1]) : `<span class="hint">${L("À compléter", "Missing")}</span>`}</td></tr>`).join("")}</table>${u.note ? `<p>${esc(u.note)}</p>` : ""}${D.boss ? '<button class="btn" id="uedit">Modifier cette unité</button>' : !u.active ? '<p class="hint">This unit is removed.</p>' : u.ask ? '<p class="hint">Removal asked. Waiting for the answer of the office.</p>' : H.rm ? '<label>Why must this unit be removed?<textarea id="rmwhy" rows="2" maxlength="300"></textarea></label><div class="two"><button class="btn red" id="rmsend">Send to the office</button><button class="btn alt" id="rmback">Cancel</button></div>' : '<button class="btn red" id="rmask">Remove this unit</button>'}${H.cleaned.length ? `<p class="soft">${L("Filtre nettoyé le ", "Filter cleaned on ")}${H.cleaned.map(sh).join(", ")}</p>` : ""}</div>
+    <p class="sec">${L("Réparations et entretiens", "Repairs and services")}</p>${H.jobs.map(job).join("") || none(L("Rien d'enregistré pour cette unité.", "Nothing recorded for this unit."))}
+    ${H.faults.length ? `<p class="sec">${L("Pannes notées aux contrôles", "Faults seen at the daily checks")}</p><div class="card">${H.faults.map(x => `<p><b>${sh(x[0])}</b> ${esc(x[1])}</p>`).join("")}</div>` : ""}
+    ${H.months.length ? `<p class="sec">${L("Température de soufflage par mois", "Supply air temperature by month")}</p><div class="card"><table class="tb"><tr><th>${L("Mois", "Month")}</th><th>${L("Moyenne", "Average")}</th><th>Max</th><th>${L("Contrôles", "Checks")}</th><th>${L("Pannes", "Faults")}</th></tr>${H.months.map(m => `<tr><td>${fmt(m.month + "-15", {month:"short",year:"numeric"})}</td><td>${n(m.avg)}</td><td>${n(m.max)}</td><td>${m.checks}</td><td>${m.faults}</td></tr>`).join("")}</table></div>
+    <p class="sec">${L("Derniers relevés", "Last readings")}</p><div class="card"><table class="tb"><tr><th>Date</th><th>${L("Pièce", "Room")}</th><th>${L("Soufflage", "Supply")}</th><th></th></tr>${H.readings.map(r => `<tr><td>${sh(r[0])}</td><td>${n(r[1])}</td><td>${n(r[2])}</td><td>${st[r[3]]}</td></tr>`).join("")}</table></div>` : ""}
+    ${H.site.length ? `<p class="sec">${L("Autres travaux sur ce site (unité non précisée)", "Other work on this site (unit not written)")}</p>${H.site.map(job).join("")}` : ""}`;
+}
+/* the outdoor unit: its last photo, and a button to take a new one */
+function outdoorView(u, sw) {
+  const p = (H.photos || [])[0], old = (H.photos || []).slice(1);
+  return `<button class="btn alt" id="hback">${L("Retour aux unités", "Back to the units")}</button><div class="card stack" style="margin-top:12px"><h3>${esc(u.id)}, ${esc(uPlace(u))}</h3>${sw}<p class="soft">${esc(uName(u) || L("Marque à compléter", "Brand missing"))}</p>
+    ${!p ? `<p class="hint">${L("Pas encore de photo de l'unité extérieure.", "No photo of the outdoor unit yet.")}</p>` : H.photo ? `<img src="${H.photo}" alt="${L("Unité extérieure", "Outdoor unit")} ${esc(u.id)}" style="display:block;width:100%;max-width:640px;border-radius:12px">` : `<p class="soft">${H.noPhoto ? esc(H.noPhoto) : L("Chargement de la photo...", "Loading the photo...")}</p>`}
+    ${p ? `<p class="soft">${L("Photo du ", "Photo of ")}${sh(p.day)} ${p.day.slice(0, 4)}, ${esc(p.by)}</p>` : ""}
+    <label class="btn" style="cursor:pointer;position:relative">${p ? L("Changer la photo", "Take a new photo") : L("Ajouter la photo", "Add the photo")}<input type="file" accept="${PHOTO}" data-out="${esc(u.id)}" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0"></label>
+    ${D.boss && old.length ? `<p class="soft">Anciennes photos : ${old.map(x => `<a target="_blank" rel="noopener" href="${esc(x.url)}">${sh(x.day)}</a>`).join(", ")}</p>` : ""}</div>`;
+}
+async function showPhoto() {
+  const h = H; if (!h || !(h.photos || []).length || h.photo) return;
+  h.noPhoto = "";
+  try { h.photo = await call("unitPhoto", h.unit.id); } catch (e) { h.noPhoto = errText(e); }
+  if (H === h && h.out && !busy) draw();
+}
+async function sendPhoto(id, file) {
+  if (busy || !H) return; busy = true; const h = H, b = document.querySelector("[data-out]").parentNode; b.firstChild.data = L("Envoi de la photo...", "Sending the photo..."); b.style.opacity = .6;
+  try {
+    const p = await shrink(file), r = await call("savePhoto", id, p);
+    h.photos = r.photos; h.photo = p; D.sites.concat(D.clients || []).forEach(s => s.units.forEach(u => { if (u.id === id) u.pic = true; }));
+    note = L("Photo enregistrée.", "Photo saved."); bad = false;
+  } catch (e) { note = errText(e); bad = true; }
+  busy = false; draw(true);
+}
+async function askRemoval() {
+  const why = $("rmwhy").value.trim(); if (!why) { note = "Write the reason."; bad = true; draw(true); return; }
+  if (busy) return; busy = true; const h = H; $("rmsend").disabled = true; $("rmsend").textContent = "Sending...";
+  try { refresh(await call("askRemove", h.unit.id, why)); h.unit.ask = true; h.rm = false; note = "Request sent. The unit stays in the list until the office accepts."; bad = false; }
+  catch (e) { note = errText(e); bad = true; }
+  busy = false; draw(true); if (bad && $("rmwhy")) $("rmwhy").value = why;
+}
+/* the boss corrects or adds a unit */
+function editView() {
+  const i = (k, l, x) => `<label>${l}<input id="ed_${k}" value="${esc(EDIT[k])}" ${x || ""}></label>`, o = (k, l, a) => `<label>${l}<select id="ed_${k}">${a.map(([v, t]) => `<option value="${v}"${String(EDIT[k]) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+  return msg() + `<button class="btn alt" id="uback">Annuler</button><div class="card stack ed" style="margin-top:12px"><h3>${EDIT.id ? "Modifier " + esc(EDIT.id) : "Ajouter une unité, " + esc(EDIT.site)}</h3>${EDIT.id ? '<p class="soft">Chaque changement reste dans l\'historique.</p>' : `<p class="soft">${siteOf(EDIT.site) ? "Le numéro est donné automatiquement." : "Écris le numéro collé sur l'unité s'il existe."}</p>`}
+    <div class="two">${siteOf(EDIT.site) ? "" : i("no", EDIT.id ? "Numéro de l'unité" : "Numéro (vide : automatique)", 'inputmode="numeric" maxlength="3"')}${i("place", "Pièce")}${i("brand", "Marque", 'list="lb"')}${i("model", "Modèle")}${i("serial", "N° de série")}${i("hp", "HP", 'list="lc"')}${i("gas", "Gaz", 'list="lg"')}${o("kind", "Type", KINDS.map(k => [k, k]))}${o("filter", "Nettoyage du filtre", [["","Non suivi"],["weekly","Chaque semaine"],["monthly","Chaque mois"]])}${o("temp", "Prendre la température", [["true","Oui"],["false","Non"]])}${EDIT.id ? o("active", "Suivie par MLS", [["true","Oui"],["false","Non, retirée"]]) : ""}</div>${i("note", "Note")}<button class="btn" id="usave">Enregistrer</button></div>` + list("lb", BRANDS) + list("lg", GASES) + list("lc", HP);
+}
+async function saveUnit() {
+  const v = {no:$("ed_no") ? $("ed_no").value.trim() : ""}; ["place","brand","model","serial","hp","gas","kind","filter","temp","active","note"].forEach(k => { const e = $("ed_" + k); v[k] = e ? e.value.trim() : "true"; });
+  EDIT = Object.assign(EDIT, v); v.temp = v.temp === "true" ? "1" : "0"; v.active = v.active === "true" ? "1" : "0";
+  if (!v.place) { note = "Écris la pièce."; bad = true; draw(true); return; }
+  busy = true; $("usave").disabled = true; $("usave").textContent = "Enregistrement...";
+  try {
+    const r = await call("saveUnit", EDIT.id, EDIT.site, v); refresh(r); EDIT = null;
+    try { H = await call("unitHistory", r.id); } catch (e) { H = null; }
+    note = r.id + " est enregistrée."; bad = false;
+  } catch (e) { note = errText(e); bad = true; }
+  busy = false; draw(true);
+}
+async function openHistory(id) {
+  if (busy) return; busy = true; document.querySelectorAll("#view button").forEach(b => { b.disabled = true; });
+  try { H = await call("unitHistory", id); note = ""; } catch (e) { note = errText(e); bad = true; }
+  busy = false; draw(true);
+}
+
+/* ---------- prefilled intervention form (customers without a contract) ---------- */
+let INT = null, intPage = "";
+const iKey = id => "mls_int_" + D.me + "_" + id;
+function iDraft(id) { try { return unpack(box.getItem(iKey(id)) || "null"); } catch (e) { return null; } }
+/* called by the form at each change: nothing is lost if the page is closed */
+window.saveIntervention = state => {
+  if (!INT || INT.sent) return; INT.state = state; const o = {key:INT.key, state};
+  try { box.setItem(iKey(INT.id), pack(o)); } catch (e) { try { box.setItem(iKey(INT.id), JSON.stringify(o, (k, v) => k === "photos" ? {} : v)); } catch (x) {} }
+};
+window.interventionState = () => INT && INT.state;
+function closeInt(done) { $("ov").classList.remove("open"); if (done && INT) { INT.frame.remove(); INT = null; } draw(); }
+async function openInt(id) {
+  if (INT && INT.id === id) { $("ov").classList.add("open"); return; }
+  if (busy) return; busy = true;
+  document.querySelectorAll("[data-int]").forEach(b => { b.disabled = true; b.textContent = "Opening..."; });
+  try { if (!intPage) intPage = await call("interventionPage"); } catch (e) { busy = false; note = errText(e); bad = true; tab = "forms"; draw(true); return; }
+  busy = false; note = "";
+  if (INT) INT.frame.remove();
+  const j = D.jobs.find(x => x.id === id), tech = D.techs;
+  const pre = {date:j ? j.day : D.today, client:j ? j.site.client : "", location:j ? j.site.location : "", address:j ? j.site.address : "", planned:j ? j.title + (j.notes.trim() ? ". " + j.notes.trim() : "") : "", technician:j ? j.team[0] : tech.includes(D.me) ? D.me : "", assistant:j ? j.team.slice(1)[0] || "" : "", techs:D.techs, helpers:D.helpers, names:D.names};
+  const k = known(pre.client); if (k) { pre.location = k.location || pre.location; pre.address = pre.address || k.address; }
+  const small = u => ({id:u.id, place:u.place, brand:u.brand, model:u.model, serial:u.serial, gas:u.gas, hp:u.hp, meas:u.meas});
+  pre.clients = (D.clients || []).map(x => ({client:x.client, location:x.location, address:x.address, contact:x.contact, units:((D.sites.find(q => q.code === x.code) || x).units).filter(u => u.active).map(small)}));
+  const frame = document.createElement("iframe"); frame.title = "Intervention form";
+  frame.srcdoc = intPage.replace("null/*PREFILL_END*/", () => JSON.stringify(pre).replace(/</g, "\\u003c") + "/*PREFILL_END*/");
+  const old = D.sent.includes(id) ? null : iDraft(id);
+  INT = {id, frame, state:old && old.state, key:old ? old.key : Date.now().toString(36) + Math.random().toString(36).slice(2, 12)};
+  $("ov").append(frame); $("ov").classList.add("open");
+}
+/* called by the form itself */
+window.sendIntervention = async f => {
+  f.id = INT.key; f.job = INT.id; if (window.mlsBox) f.state = INT.state;
+  const r = await call("sendReport", f);
+  try { box.removeItem(iKey(INT.id)); } catch (e) {}
+  INT.sent = true; if (INT.id) D.sent.push(INT.id);
+  refresh(r); INT.answer = r;
+  return r.queued ? "" : r.wo;
+};
+window.interventionDone = wo => { note = thanks("Form" + (wo ? " " + wo : ""), INT && INT.answer); bad = false; tab = "forms"; closeInt(true); };
+
+/* ---------- client requests: written by the office, planned by the boss ---------- */
+const ASK = {installation:["Installation", "Installation"], repair:["Réparation", "Repair"], service:["Service", "Service"]}, KIND = {split:"Split", cassette:"Cassette", window:"Window", standing:"Standing"};
+let Q = null, P = null; /* P: best slots, for the boss */
+const qKey = () => "mls_ask_" + D.me;
+const stamp = () => new Date(Date.now() + 36e5).toISOString().slice(0, 16);
+function ask() {
+  if (!Q) { try { Q = JSON.parse(box.getItem(qKey()) || "null"); } catch (e) {} }
+  return Q = Q || {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 12), received:stamp(), client:"", other:"", location:"", address:"", contact:"", work:"", units:{}, problem:"", wanted:"", urgent:false, photo:false};
+}
+const when = t => sh(t.slice(0, 10)) + (t.length > 11 ? ", " + t.slice(11, 16) : "");
+const unitsText = u => Object.keys(KIND).filter(k => u[k]).map(k => u[k] + " " + KIND[k]).join(", ");
+function reply(x) {
+  const [d, a, , who] = x.planned.split("|");
+  return "Your appointment is confirmed for " + at(d).toLocaleDateString("en-GB", {timeZone:"UTC", weekday:"long", day:"numeric", month:"long"}) + (a ? " at " + a : "") + ". Our technician " + who.split(" and ")[0] + " will come to " + x.client + ". Thank you. MLS Services";
+}
+function askCard(x, i) {
+  const [d, a, b, who] = x.planned ? x.planned.split("|") : [], late = !x.planned && x.deadline && x.deadline < stamp().replace("T", " ");
+  return `<div class="card stack"><div class="line"><h3>${esc(x.client)}</h3><span class="tag ${x.planned ? "ok" : late ? "no" : "wait"}">${x.planned ? L("Planifiée", "Planned") : late ? L("En retard", "Late") : L("En attente", "Waiting for the office")}</span></div>
+    <p><b>${ASK[x.work][D.boss ? 0 : 1]}</b>, ${unitsText(x.units)}${x.urgent ? `, <b style="color:var(--red)">urgent</b>` : ""}</p><p>${esc(x.problem)}</p>
+    <p class="soft">${L("Message reçu", "Message received")}: ${when(x.received)}${x.deadline ? ". " + L("Sur place avant", "On site before") + ": <b>" + when(x.deadline) + "</b> (" + x.hours + " h)" : ". " + L("Pas de priorité : suivant le planning", "No priority: depends on the planning")}${x.wanted ? ". " + L("Jour voulu", "Day wanted") + ": " + sh(x.wanted) : ""}</p>
+    <p class="soft">${esc([x.contact, x.location, x.address].filter(Boolean).join(", "))}${x.photo ? ". " + L("Photo au bureau", "Photo on WhatsApp") : ""}</p>
+    ${x.planned ? `<p class="msg" style="margin:0">${sh(d)}${a ? ", " + a + L(" à ", " to ") + b : ""}, ${esc(who)}</p><label>${L("Message pour le client", "Message for the client")}<textarea readonly rows="3" id="rp${i}">${esc(reply(x))}</textarea></label><button class="btn" data-rp="${i}">${L("Copier le message", "Copy the message")}</button>` : ""}
+    ${D.boss && !x.planned ? slotsOf(x) : ""}
+    ${D.boss || !x.planned ? `<button class="btn alt small" data-close="${esc(x.code)}">${L("Clôturer", "Close this request")}</button>` : ""}</div>`;
+}
+function slotsOf(x) {
+  if (!P || P.wait) return '<p class="soft">Recherche des meilleurs créneaux...</p>';
+  if (P.error) return `<p class="msg bad" style="margin:0">${esc(P.error)}</p><button class="btn alt small" data-slots="1">Réessayer</button>`;
+  const p = P.items[x.code];
+  if (!p) return '<button class="btn alt small" data-slots="1">Chercher les créneaux</button>';
+  return (p.options.length ? "<b>Meilleurs créneaux</b>" + p.options.map((o, i) => `<button class="btn${i ? " alt" : ""}" data-book="${esc(x.code)}" data-n="${i}">${i ? "" : "&#9733; "}${esc(o.label)}<br>${esc(o.when)}${o.late ? "<br>Après la limite" : ""}</button>`).join("") : '<p class="msg bad" style="margin:0">Aucun créneau libre dans les 3 semaines.</p>')
+    + (p.move.length ? `<p class="soft">Pour tenir le délai, tu peux déplacer dans l'agenda : ${esc(p.move.join(" ; "))}.</p>` : "") + (p.note ? `<p class="soft">${esc(p.note)}</p>` : "");
+}
+async function findSlots() {
+  const mine = P = {wait:true, items:{}};
+  let r;
+  try { r = await call("requestSlots"); } catch (e) { r = {items:{}, error:errText(e)}; }
+  if (P !== mine) return;
+  P = r; if (tab === "asks" && !busy) draw();
+}
+function asksView() {
+  if (D.boss && !P && D.asks.some(x => !x.planned)) setTimeout(() => { if (!P) findSlots(); }, 0);
+  const list = D.asks.map(askCard).join("") || none(L("Aucune demande en cours.", "No open request."));
+  if (D.boss) return msg() + `<p class="soft" style="margin-bottom:12px">Les demandes écrites par le bureau. Touche un créneau pour le réserver dans l'agenda du technicien.</p>` + (P && P.bad && P.bad.length ? `<p class="msg bad">Agenda illisible : ${esc(P.bad.join(", "))}. Les créneaux sont peut-être incomplets.</p>` : "") + list;
+  const q = ask(), names = [...new Set([...D.names, ...D.clients.map(c => c.client)])].sort((a, b) => a.localeCompare(b));
+  const t = (k, label, more) => `<label>${label}<input data-q="${k}" value="${esc(q[k])}" ${more || ""}></label>`;
+  return msg() + `<div class="card stack"><h3>New client request</h3><div class="two">${t("received", "Client message received", `type="datetime-local" max="${stamp()}"`)}
+    <label>Client<select data-q="client"><option value="">Choose</option>${names.map(n => `<option${n === q.client ? " selected" : ""}>${esc(n)}</option>`).join("")}<option value="+"${q.client === "+" ? " selected" : ""}>Other client</option></select></label></div>
+    ${q.client === "+" ? t("other", "Name of the client", 'maxlength="100"') : ""}
+    <div class="two">${t("contact", "Contact and phone", 'maxlength="120"')}${t("location", "Area", 'maxlength="80" placeholder="Ikoyi, Lekki..."')}</div>${t("address", "Address", 'maxlength="200"')}
+    <div><b>Work</b><div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px">${Object.keys(ASK).map(k => `<button class="btn small${q.work === k ? "" : " alt"}" data-qw="${k}" aria-pressed="${q.work === k}">${ASK[k][1]}</button>`).join("")}</div></div>
+    <div><b>How many units</b><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:6px">${Object.keys(KIND).map(k => `<label>${KIND[k]}<input type="number" min="0" max="99" inputmode="numeric" data-q="units.${k}" value="${q.units[k] || ""}"></label>`).join("")}</div></div>
+    <label>Problem, what the client needs<textarea data-q="problem" rows="3" maxlength="800">${esc(q.problem)}</textarea></label>
+    ${t("wanted", "Day wanted by the client (optional)", `type="date" min="${D.today}"`)}
+    <label class="ck"><input type="checkbox" data-q="urgent"${q.urgent ? " checked" : ""}> Urgent</label><label class="ck"><input type="checkbox" data-q="photo"${q.photo ? " checked" : ""}> The client sent a photo</label>
+    <button class="btn" id="qsend">Send to the office</button></div><p class="sec">Open requests</p>` + list;
+}
+async function sendAsk() {
+  if (busy) return; const q = ask();
+  busy = true; $("qsend").disabled = true; $("qsend").textContent = "Sending, please wait...";
+  try {
+    D = await call("sendRequest", Object.assign({}, q, {client:q.client === "+" ? q.other : q.client}), D.monday);
+    try { box.removeItem(qKey()); } catch (e) {}
+    Q = null; note = "Request sent to the office."; bad = false;
+  } catch (e) { note = errText(e); bad = true; }
+  busy = false; draw(true);
+}
+function editAsk(t) {
+  const k = t.dataset.q, q = ask(), v = t.type === "checkbox" ? t.checked : t.value;
+  if (k.startsWith("units.")) q.units[k.slice(6)] = v; else q[k] = v;
+  if (k === "client") { const c = D.clients.find(x => x.client === v) || {}; q.location = c.location || D.customers[v] || ""; q.address = c.address || ""; q.contact = c.contact || ""; }
+  try { box.setItem(qKey(), JSON.stringify(q)); } catch (e) {}
+  if (k === "client") draw();
+}
+
+/* ---------- used by the offline part ---------- */
+window.mlsChanged = () => { if (D && tab === "forms" && !busy && !F && !C && !$("ov").classList.contains("open")) draw(); };
+/* a form refused by the office is opened again, with everything in it */
+window.mlsReopen = (fn, f) => {
+  if (busy) return false;
+  if (fn === "sendDaily") { const s = siteOf(f.site); s.done = s.done.filter(x => x.day !== f.date); C = f; saveDaily(); cMiss = []; note = ""; tab = "daily"; draw(true); return true; }
+  D.sent = D.sent.filter(x => x !== f.job);
+  if (f.state) { box.setItem(iKey(f.job), pack({key:f.id, state:f.state})); openInt(f.job); return true; }
+  box.setItem(draftKey(f.job), pack(f)); openForm(f.job); return true;
+};
+
+/* ---------- events ---------- */
+function paint(el) {
+  const b = el.closest("[data-box]"), l = el.closest(".rq"); if (!l) return;
+  if (b) { const [a, n] = b.dataset.box.split("."); b.classList.toggle("ok", !!(F[a] && String(F[n]).trim())); } else l.classList.toggle("ok", !!String(el.value).trim());
+}
+document.addEventListener("input", e => {
+  if (e.target.dataset.q) { if (!e.target.matches("select")) editAsk(e.target); return; }
+  if (C) {
+    const r = e.target.dataset.r;
+    if (r) { const [no, k] = r.split("."); cRow(no)[k] = e.target.value; $("hi" + no).textContent = hint(cUnits().find(x => x.no === no)); $("cnt").textContent = count(); }
+    else if (e.target.id === "crem") C.remarks = e.target.value; else return;
+    clearTimeout(timer); timer = setTimeout(() => { if (C) saveDaily(); }, 500); return;
+  }
+  const p = e.target.dataset.f; if (!p || !F) return;
+  set(p, e.target.value); e.target.classList.remove("miss"); missing = missing.filter(m => m !== p); paint(e.target);
+  clearTimeout(timer); timer = setTimeout(() => { if (F) saveDraft(); }, 500);
+});
+document.addEventListener("change", async e => {
+  const t = e.target, s = t.dataset;
+  if (s.q) { if (t.matches("select")) editAsk(t); return; }
+  if (s.out) { if (t.files[0]) sendPhoto(s.out, t.files[0]); return; }
+  if (t.id === "osite") { if (t.value) site = t.value; draw(true); return; }
+  if (C) {
+    if (t.id === "cdate") C.date = t.value || D.today;
+    else if (s.fl) { C.filters = C.filters.filter(x => x !== s.fl); if (t.checked) C.filters.push(s.fl); }
+    else if (s.dup) { const r = cRow(s.dup); try { for (const f of [...t.files].slice(0, 3 - r.photos.length)) r.photos.push(await shrink(f)); } catch (err) { alert(err.message); } if (!C) return; redraw(s.dup); }
+    else return;
+    saveDaily(); return;
+  }
+  if (!F) return;
+  if (s.u) {
+    const [w, i] = s.u.split("."), x = F.works[w].units[i], u = regUnit(t.value);
+    x.uid = t.value; x.swap = u && F.works[w].type === "installation" ? "" : "same";
+    if (t.value === "new") Object.assign(x, {room:"", brand:"", model:"", serial:"", btu:"", gasType:""});
+    if (u) fillUnit(x, u);
+    missing = []; saveDraft(); draw(); return;
+  }
+  if (s.f && s.f.endsWith(".swap")) {
+    const x = get(s.f.slice(0, -5)), u = regUnit(x.uid);
+    if (u) { fillUnit(x, u); if (t.value === "new") Object.assign(x, {brand:"", model:"", serial:"", btu:"", gasType:""}); }
+    missing = []; saveDraft(); draw(); return;
+  }
+  if (s.f === "client") {
+    fillClient();
+    const own = mySite(); /* a unit number belongs to one client only */
+    F.works.forEach(w => w.units.forEach(x => { if (x.uid && x.uid !== "new" && !(own && own.units.some(u => u.id === x.uid)) || !own && x.uid) { x.uid = ""; x.swap = "same"; } }));
+    saveDraft(); draw(); return;
+  }
+  if (s.nm) { const [w, i] = s.nm.split("."), x = F.works[w].units[i]; x.nm = t.checked; if (x.nm) x.lp = x.hp = x.amp = ""; missing = []; saveDraft(); draw(); return; }
+  if (s.w) {
+    const i = F.works.findIndex(w => w.type === s.w);
+    if (t.checked) F.works.push({type:s.w,units:[unit()]});
+    else { if (F.works[i].units.some(u => u.desc || u.photos.length) && !confirm("Remove this work and its units?")) { t.checked = true; return; } F.works.splice(i, 1); }
+    missing = []; saveDraft(); draw();
+  } else if (s.c) { const [w, u] = s.c.split("."), a = F.works[w].units[u].checks; if (t.checked) a.push(t.value); else a.splice(a.indexOf(t.value), 1); saveDraft(); }
+  else if (t.id === "absent") { F.absent = t.checked; saveDraft(); draw(); }
+  else if (s.up) {
+    const [w, u] = s.up.split("."), x = F.works[w].units[u];
+    try { for (const f of [...t.files].slice(0, 6 - x.photos.length)) x.photos.push(await shrink(f)); } catch (err) { alert(err.message); }
+    if (!F) return;
+    missing = missing.filter(m => m !== `works.${w}.units.${u}.photos`); saveDraft(); draw();
+  }
+});
+document.addEventListener("click", e => {
+  const box = e.target.closest(".cb"), pick = e.target.closest("[data-pick]");
+  if (!box) { closeCombo(); return; }
+  if (pick) {
+    const i = box.querySelector("input"); e.preventDefault(); i.value = pick.dataset.pick; closeCombo();
+    i.dispatchEvent(new Event("input", {bubbles:true})); i.dispatchEvent(new Event("change", {bubbles:true}));
+  } else if (e.target.closest("[data-cb]") || e.target.matches("input") && !box.querySelector(".cm")) openCombo(box);
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || b.disabled || !D || busy) return;
+  const s = b.dataset, name = i => D.team[i].name;
+  if (s.t) { P = null; if (F) saveDraft(); if (C) saveDaily(); F = C = H = EDIT = null; tab = s.t; note = ""; draw(true); }
+  else if (s.form !== undefined) openForm(s.form);
+  else if (s.int !== undefined) openInt(s.int);
+  else if (s.daily) openDaily(s.daily);
+  else if (s.st) { const [no, k] = s.st.split("."); cRow(no).st = k; redraw(no); saveDaily(); }
+  else if (s.dph) { const [no, i] = s.dph.split("."); cRow(no).photos.splice(i, 1); redraw(no); saveDaily(); }
+  else if (b.id === "qsend") sendAsk();
+  else if (s.qw) { ask().work = s.qw; try { box.setItem(qKey(), JSON.stringify(Q)); } catch (x) {} draw(); }
+  else if (s.slots) { findSlots(); draw(); }
+  else if (s.book) {
+    const o = P.items[s.book].options[s.n], x = D.asks.find(a => a.code === s.book);
+    if (confirm("Réserver " + x.client + " avec " + o.label.replace(" avec ", " et ") + ", " + o.when + (o.late ? " (après la limite)" : "") + " ?")) act("bookRequest", [s.book, o.key, D.monday], "Réservé : " + x.client + ", " + o.label + ", " + o.when + ".");
+  }
+  else if (s.close) { if (confirm(L("Clôturer cette demande ? Elle disparaît de la liste.", "Close this request? It leaves the list."))) act("closeRequest", [s.close, D.monday], L("Demande clôturée.", "Request closed.")); }
+  else if (s.rp) { const i = $("rp" + s.rp); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (x) { document.execCommand("copy"); } b.textContent = L("Copié", "Copied"); }
+  else if (b.id === "dsend") sendDaily();
+  else if (s.site) { site = s.site; draw(true); }
+  else if (s.hist) openHistory(s.hist);
+  else if (b.id === "rmask") { H.rm = true; note = ""; draw(); $("rmwhy").focus(); }
+  else if (b.id === "rmback") { H.rm = false; note = ""; draw(); }
+  else if (b.id === "rmsend") askRemoval();
+  else if (s.rmyes) { const r = D.removals.find(x => x.id === s.rmyes); if (confirm("Supprimer " + r.unit + " de la liste ? Son historique est gardé.")) act("answerRemove", [r.id, true, D.monday], r.unit + " est supprimée de la liste."); }
+  else if (s.rmno) act("answerRemove", [s.rmno, false, D.monday], "Demande refusée, l'unité reste dans la liste.");
+  else if (s.hv !== undefined) { if (!H) return; H.out = s.hv; note = ""; draw(true); if (H.out) showPhoto(); }
+  else if (b.id === "hback") { H = null; draw(true); }
+  else if (b.id === "ovback") closeInt(false);
+  else if (s.add) { F.works[s.add].units.push(unit()); saveDraft(); draw(); }
+  else if (s.less) {
+    const a = F.works[s.less].units, x = a[a.length - 1];
+    if (a.length > 1 && (!(x.desc || x.photos.length || x.brand) || confirm("Remove unit " + a.length + "?"))) { a.pop(); missing = []; saveDraft(); draw(); }
+  }
+  else if (b.id === "reset") { if (confirm("Delete everything written in this form?")) { const id = F.job; clearTimeout(timer); try { box.removeItem(draftKey(id)); } catch (x) {} openForm(id); } }
+  else if (b.id === "uedit") { EDIT = Object.assign({}, H.unit); note = ""; draw(true); }
+  else if (b.id === "uadd") { EDIT = {id:"", no:"", site, brand:"", model:"", place:"", gas:"", hp:"", kind:"Split", filter:"", temp:true, active:true, serial:"", note:""}; note = ""; draw(true); }
+  else if (b.id === "uback") { EDIT = null; note = ""; draw(true); }
+  else if (b.id === "usave") saveUnit();
+  else if (s.del) { const [w, u] = s.del.split("."); if (confirm("Remove this unit?")) { F.works[w].units.splice(u, 1); missing = []; saveDraft(); draw(); } }
+  else if (s.ph) { const [w, u, i] = s.ph.split("."); F.works[w].units[u].photos.splice(i, 1); saveDraft(); draw(); }
+  else if (s.clear) { F[s.clear] = ""; saveDraft(); pad(s.clear); paint(b); }
+  else if (b.id === "addpart") { F.parts.push(part()); saveDraft(); draw(); }
+  else if (b.id === "send") sendForm();
+  else if (b.id === "ask") act("askLeave", [$("a").value, $("b").value, $("why").value], "Request sent to the office. The answer will be here.");
+  else if (s.week) { monday = add(D.monday, Number(s.week)); act("getData", [monday], ""); }
+  else if (s.yes) act("answerLeave", [s.yes, true, D.monday], "Congé accepté et ajouté à l'agenda.");
+  else if (s.no) act("answerLeave", [s.no, false, D.monday], "Congé refusé.");
+  else if (s.bal) act("saveBalance", [name(s.bal), $("y" + s.bal).value.trim(), $("t" + s.bal).value.trim(), D.monday], "Solde de " + name(s.bal) + " enregistré.");
+  else if (s.role) {
+    const p = D.team[s.role];
+    if (confirm(p.helper ? "Passer " + p.name + " technicien ?\n\n" + p.name + " pourra remplir les fiches, les contrôles et les unités, et recevoir ses propres chantiers." + " Son agenda « MLS " + p.name + " » sera créé dans ton Google Agenda s'il n'en a pas encore." : "Repasser " + p.name + " helper ?\n\n" + p.name + " ne pourra plus envoyer de fiches. Tout ce qui a été envoyé est gardé."))
+      act("setRole", [p.name, p.helper, D.monday], p.name + (p.helper ? " est maintenant technicien." : " est de nouveau helper."));
+  }
+  else if (s.renew) { if (confirm("Changer le lien de " + name(s.renew) + " ? L'ancien ne marchera plus.")) act("renewLink", [name(s.renew), D.monday], "Nouveau lien créé pour " + name(s.renew) + "."); }
+  else if (s.copy) { const i = $("l" + s.copy); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (x) { document.execCommand("copy"); } b.textContent = "Copié"; }
+});
+async function load(quiet) {
+  if (!KEY) { $("view").innerHTML = '<div class="card"><b>This link is not valid.</b><br>Ask the office for your private link.</div>'; return; }
+  try {
+    const d = await call("getData", monday);
+    if (quiet && (busy || F || C || H || EDIT || INT || document.activeElement.matches("input,select,textarea"))) return;
+    D = d; window.mlsReady = true; draw(!quiet);
+  } catch (e) { if (!quiet) $("view").innerHTML = `<div class="card stack"><b>${esc(errText(e))}</b><button class="btn" onclick="mlsLoad()">Try again</button></div>`; }
+}
+setInterval(() => load(true), 600000);
+window.mlsLoad = load; window.mlsAsked = true;
+load();
+};
+mlsBoot();</script></body></html>
