@@ -150,8 +150,8 @@ const V = {
     const line = p => `<tr><th>${esc(p.name)}</th>${days.map(d => off(p.name, d) ? '<td class="off"><b>' + L("Congé", "Day off") + '</b></td>' : `<td>${jobs(d, p.name).map(j => ev(j, p.name)).join("")}</td>`).join("")}</tr>`;
     const group = (name, helper) => `<tr class="grp"><th colspan="${days.length + 1}">${name}</th></tr>` + D.team.filter(p => !p.office && p.helper === helper).map(line).join("");
     const now = days.includes(t) ? '<p class="sec" style="margin-top:0">' + L("Aujourd'hui", "Today") + '</p><div class="now3">' + D.team.filter(p => !p.helper && !p.office).map(p => `<div class="card stack" style="--c:${D.colors[p.name]}"><h3>${esc(p.name)}</h3>${off(p.name, t) ? "<p>" + L("En congé", "Day off") + "</p>" : jobs(t, p.name).map(j => `<p><b>${esc(j.client)}</b><br><span class="soft">${slot(j)}${j.team.length > 1 ? L(", avec ", ", with ") + esc(j.team.slice(1).join(", ")) : ""}</span></p>`).join("") || '<p class="soft">' + L("Rien de prévu", "Nothing planned") + '</p>'}</div>`).join("") + "</div>" : "";
-    return msg() + now + `<div class="line" style="margin:26px 0 12px"><b style="font-size:21px">${L("Semaine du", "Week of")} ${fmt(D.monday, {day:"numeric",month:"long"})}</b><span><button class="btn alt small" data-week="-7">${L("Précédente", "Previous")}</button> <button class="btn alt small" data-week="7">${L("Suivante", "Next")}</button></span></div>
-      <div class="scroll"><table class="grid"><tr><th></th>${days.map(d => `<th class="${d === t ? "now" : ""}">${fmt(d, {weekday:"short",day:"numeric"})}</th>`).join("")}</tr>${group(L("Techniciens", "Technicians"), false)}${group("Helpers", true)}</table></div>`;
+    return msg() + (D.boss ? jobForm() : "") + now + `<div class="line" style="margin:26px 0 12px"><b style="font-size:21px">${L("Semaine du", "Week of")} ${fmt(D.monday, {day:"numeric",month:"long"})}</b><span><button class="btn alt small" data-week="-7">${L("Précédente", "Previous")}</button> <button class="btn alt small" data-week="7">${L("Suivante", "Next")}</button></span></div>
+      <div class="scroll"><table class="grid"><tr><th></th>${days.map(d => `<th class="${d === t ? "now" : ""}">${fmt(d, {weekday:"short",day:"numeric"})}</th>`).join("")}</tr>${group(L("Techniciens", "Technicians"), false)}${group("Helpers", true)}</table></div>` + (D.helpCal ? `<div class="card stack" style="margin-top:16px"><div class="line"><h3>Agendas Google des helpers</h3><span class="tag ${D.helpCal.on ? "ok" : "wait"}">${D.helpCal.on ? "Activé" : "Désactivé"}</span></div><p class="soft">Chaque helper a son agenda dans ton Google Agenda. Les chantiers y sont copiés toutes les 10 minutes. Modifie toujours le chantier dans l'agenda du technicien.${D.helpCal.on && D.helpCal.at ? " Dernière copie : " + when(D.helpCal.at) + "." : ""}</p>${D.helpCal.error ? `<p class="msg bad" style="margin:0">La dernière copie n'a pas marché : ${esc(D.helpCal.error)}</p>` : ""}<button class="btn${D.helpCal.on ? " alt" : ""}" data-hcal="${D.helpCal.on ? 0 : 1}">${D.helpCal.on ? "Désactiver" : "Activer"}</button></div>` : "");
   },
   req() {
     const clash = l => { const c = D.clash[l.id];
@@ -167,6 +167,7 @@ const V = {
   },
   links() {
     return msg() + '<div class="card">Chaque personne a son lien privé : ne le donne qu\'à elle. En cas de téléphone perdu, change le lien, et l\'ancien ne marche plus.</div>'
+      + (D.team.length ? `<div class="card stack"><div class="line"><h3>${esc(D.me)}</h3><span class="tag">Mon lien</span></div><p class="soft">Ton lien ouvre tout : ne le donne à personne.</p><label>Lien privé<input readonly id="lme" value="${esc(D.team[0].link.replace(/k=[^=]*$/, "k=" + KEY))}"></label><button class="btn" data-copy="me">Copier</button></div>` : "")
       + D.team.map((p, i) => `<div class="card stack"><div class="line"><h3>${esc(p.name)}</h3><span class="tag">${p.office ? "Secrétaire" : p.helper ? "Helper" : "Technicien"}</span></div><label>Lien privé<input readonly id="l${i}" value="${esc(p.link)}"></label><div class="two"><button class="btn" data-copy="${i}">Copier</button><button class="btn red" data-renew="${i}">Changer le lien</button></div>${p.helper || p.up ? `<button class="btn alt" data-role="${i}">${p.up ? "Repasser helper" : "Passer technicien"}</button>` : ""}</div>`).join("");
   },
   form() { return formView(); }
@@ -535,7 +536,7 @@ window.interventionDone = wo => { note = thanks("Form" + (wo ? " " + wo : ""), I
 
 /* ---------- client requests: written by the office, planned by the boss ---------- */
 const ASK = {installation:["Installation", "Installation"], repair:["Réparation", "Repair"], service:["Service", "Service"]}, KIND = {split:"Split", cassette:"Cassette", window:"Window", standing:"Standing"};
-let Q = null, P = null; /* P: best slots, for the boss */
+let Q = null, P = null, NO = null, N = null; /* N: the job that the boss is adding */ /* P: best slots, for the boss */
 const qKey = () => "mls_ask_" + D.me;
 const stamp = () => new Date(Date.now() + 36e5).toISOString().slice(0, 16);
 function ask() {
@@ -556,6 +557,7 @@ function askCard(x, i) {
     <p class="soft">${esc([x.contact, x.location, x.address].filter(Boolean).join(", "))}${x.photo ? ". " + L("Photo au bureau", "Photo on WhatsApp") : ""}</p>
     ${x.planned ? `<p class="msg" style="margin:0">${sh(d)}${a ? ", " + a + L(" à ", " to ") + b : ""}, ${esc(who)}</p><label>${L("Message pour le client", "Message for the client")}<textarea readonly rows="3" id="rp${i}">${esc(reply(x))}</textarea></label><button class="btn" data-rp="${i}">${L("Copier le message", "Copy the message")}</button>` : ""}
     ${D.boss && !x.planned ? slotsOf(x) : ""}
+    ${D.boss && !x.planned ? NO === x.code ? `<label>Pourquoi ? (le bureau verra ta réponse)<textarea id="nowhy" rows="2" maxlength="300"></textarea></label><div class="two"><button class="btn red" data-norefuse="${esc(x.code)}">Refuser la demande</button><button class="btn alt" data-no="">Annuler</button></div>` : `<button class="btn red" data-no="${esc(x.code)}">Refuser</button>` : ""}
     ${D.boss || !x.planned ? `<button class="btn alt small" data-close="${esc(x.code)}">${L("Clôturer", "Close this request")}</button>` : ""}</div>`;
 }
 function slotsOf(x) {
@@ -573,10 +575,54 @@ async function findSlots() {
   if (P !== mine) return;
   P = r; if (tab === "asks" && !busy) draw();
 }
+function jobForm() {
+  if (!N) return '<button class="btn" id="njnew" style="margin-bottom:18px">+ Ajouter un chantier</button>';
+  const opt = (l, v, first) => `<option value="">${first}</option>` + l.map(x => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
+  const t = (k, label, more) => `<label>${label}<input data-nj="${k}" value="${esc(N[k])}" ${more || ""}></label>`;
+  const names = [...new Set([...D.names, ...D.clients.map(c => c.client)])].sort((a, b) => a.localeCompare(b));
+  return `<div class="card stack" id="njcard"><h3>Nouveau chantier</h3><label>Client<select data-nj="client">${opt(names, N.client, "Choisir")}<option value="+"${N.client === "+" ? " selected" : ""}>Autre client</option></select></label>
+    ${N.client === "+" ? t("other", "Nom du client", 'maxlength="100"') : ""}
+    <div><b>Travail</b><div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px">${Object.keys(ASK).map(k => `<button class="btn small${N.work === k ? "" : " alt"}" data-njw="${k}" aria-pressed="${N.work === k}">${ASK[k][0]}</button>`).join("")}</div></div>
+    <div><b>Nombre d'unités</b><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:6px">${Object.keys(KIND).map(k => `<label>${KIND[k]}<input type="number" min="0" max="99" inputmode="numeric" data-nj="units.${k}" value="${N.units[k] || ""}"></label>`).join("")}</div></div>
+    <div class="two"><label>Technicien<select data-nj="tech">${opt(D.techs, N.tech, "Choisir")}</select></label><label>Helper<select data-nj="helper">${opt(D.helpers, N.helper, "Aucun")}</select></label></div>
+    <div class="two">${t("from", "Jour", `type="date" min="${D.today}"`)}${t("to", "Dernier jour (si plusieurs)", `type="date" min="${D.today}"`)}</div>
+    <label class="ck"><input type="checkbox" data-nj="all"${N.all ? " checked" : ""}> Toute la journée</label>
+    ${N.all ? "" : `<div class="two">${t("a", "Début", 'type="time"')}${t("b", "Fin", 'type="time"')}</div>`}
+    ${t("place", "Adresse", 'maxlength="200"')}<label>Note pour l'équipe (facultatif)<textarea data-nj="note" rows="2" maxlength="800">${esc(N.note)}</textarea></label>
+    <div class="two"><button class="btn" id="njsend">Ajouter au planning</button><button class="btn alt" id="njback">Annuler</button></div></div>`;
+}
+function editJob(t) {
+  const k = t.dataset.nj, v = t.type === "checkbox" ? t.checked : t.value;
+  if (k.startsWith("units.")) N.units[k.slice(6)] = v; else N[k] = v;
+  if (k === "client") { const c = D.clients.find(x => x.client === v) || {}; N.place = [c.address, c.location || D.customers[v]].filter(Boolean).join(", "); }
+  if (k === "client" || k === "all") draw();
+}
+async function sendJob(force) {
+  if (busy) return; busy = true; $("njsend").disabled = true; $("njsend").textContent = "Un instant...";
+  let ask = "";
+  try {
+    D = await call("addJob", Object.assign({}, N, {client:N.client === "+" ? N.other : N.client, force:!!force}), N.from || D.monday);
+    note = "Chantier ajouté dans l'agenda de " + N.tech + "."; bad = false; N = null;
+  } catch (e) { note = errText(e); bad = true; if (note.startsWith("VERIFIE: ")) { ask = note.slice(9); note = "Attention : " + ask; } }
+  busy = false; draw(true);
+  if (ask && confirm("Attention : " + ask + "\n\nAjouter quand même ?")) sendJob(true);
+}
+/* what was accepted, refused or closed, and when */
+function askPast() {
+  const l = (D.askLog || []).filter(x => D.boss || !D.asks.some(a => a.code === x.code));
+  return `<p class="sec">${L("Historique des réponses", "History of the answers")}</p>` + (l.map(x => {
+    const [d, a, b, who] = x.planned ? x.planned.split("|") : [], no = x.status === "Refused";
+    return `<div class="card stack" data-past="${esc(x.code)}"><div class="line"><h3>${esc(x.client)}</h3><span class="tag ${no ? "no" : d ? "ok" : "wait"}">${no ? L("Refusée", "Refused") : d ? L("Acceptée", "Accepted") : L("Clôturée", "Closed")}</span></div>
+      <p><b>${(ASK[x.work] || ["", ""])[D.boss ? 0 : 1]}</b>, ${unitsText(x.units)}</p><p>${esc(x.problem)}</p>
+      ${d ? `<p class="msg" style="margin:0">${sh(d)}${a ? ", " + a + L(" à ", " to ") + b : ""}, ${esc(who)}</p>` : ""}${no && x.reason ? `<p class="msg bad" style="margin:0">${esc(x.reason)}</p>` : ""}
+      <p class="soft">${L("Demande de", "Request of")} ${esc(x.by)}: ${when(x.sent)}${x.answered ? ". " + L("Réponse de", "Answer of") + " " + esc(x.answerBy) + ": " + when(x.answered) : ""}</p>
+      ${D.boss && d && D.asks.some(q => q.code === x.code) ? `<button class="btn alt small" data-close="${esc(x.code)}">Clôturer</button>` : ""}</div>`;
+  }).join("") || none(L("Aucune réponse pour l'instant.", "No answer yet.")));
+}
 function asksView() {
   if (D.boss && !P && D.asks.some(x => !x.planned)) setTimeout(() => { if (!P) findSlots(); }, 0);
-  const list = D.asks.map(askCard).join("") || none(L("Aucune demande en cours.", "No open request."));
-  if (D.boss) return msg() + `<p class="soft" style="margin-bottom:12px">Les demandes écrites par le bureau. Touche un créneau pour le réserver dans l'agenda du technicien.</p>` + (P && P.bad && P.bad.length ? `<p class="msg bad">Agenda illisible : ${esc(P.bad.join(", "))}. Les créneaux sont peut-être incomplets.</p>` : "") + list;
+  const list = (D.asks.filter(x => !D.boss || !x.planned).map(askCard).join("") || none(L("Aucune demande en attente.", "No open request."))) + askPast();
+  if (D.boss) return msg() + `<p class="soft" style="margin-bottom:12px">Les demandes écrites par le bureau. Touche un créneau pour accepter : le chantier est réservé dans l'agenda du technicien.</p>` + (P && P.bad && P.bad.length ? `<p class="msg bad">Agenda illisible : ${esc(P.bad.join(", "))}. Les créneaux sont peut-être incomplets.</p>` : "") + list;
   const q = ask(), names = [...new Set([...D.names, ...D.clients.map(c => c.client)])].sort((a, b) => a.localeCompare(b));
   const t = (k, label, more) => `<label>${label}<input data-q="${k}" value="${esc(q[k])}" ${more || ""}></label>`;
   return msg() + `<div class="card stack"><h3>New client request</h3><div class="two">${t("received", "Client message received", `type="datetime-local" max="${stamp()}"`)}
@@ -625,6 +671,7 @@ function paint(el) {
   if (b) { const [a, n] = b.dataset.box.split("."); b.classList.toggle("ok", !!(F[a] && String(F[n]).trim())); } else l.classList.toggle("ok", !!String(el.value).trim());
 }
 document.addEventListener("input", e => {
+  if (e.target.dataset.nj) { if (N && !e.target.matches("select,[type=checkbox]")) editJob(e.target); return; }
   if (e.target.dataset.q) { if (!e.target.matches("select")) editAsk(e.target); return; }
   if (C) {
     const r = e.target.dataset.r;
@@ -638,6 +685,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", async e => {
   const t = e.target, s = t.dataset;
+  if (s.nj) { if (N && t.matches("select,[type=checkbox]")) editJob(t); return; }
   if (s.q) { if (t.matches("select")) editAsk(t); return; }
   if (s.out) { if (t.files[0]) sendPhoto(s.out, t.files[0]); return; }
   if (t.id === "osite") { if (t.value) site = t.value; draw(true); return; }
@@ -706,7 +754,9 @@ document.addEventListener("click", async e => {
     const o = P.items[s.book].options[s.n], x = D.asks.find(a => a.code === s.book);
     if (confirm("Réserver " + x.client + " avec " + o.label.replace(" avec ", " et ") + ", " + o.when + (o.late ? " (après la limite)" : "") + " ?")) act("bookRequest", [s.book, o.key, D.monday], "Réservé : " + x.client + ", " + o.label + ", " + o.when + ".");
   }
-  else if (s.close) { if (confirm(L("Clôturer cette demande ? Elle disparaît de la liste.", "Close this request? It leaves the list."))) act("closeRequest", [s.close, D.monday], L("Demande clôturée.", "Request closed.")); }
+  else if (s.no !== undefined) { NO = s.no || null; draw(); if (NO) $("nowhy").focus(); }
+  else if (s.norefuse) { const why = $("nowhy").value; NO = null; act("refuseRequest", [s.norefuse, why, D.monday], "Demande refusée. Le bureau voit ta réponse."); }
+  else if (s.close) { if (confirm(L("Clôturer cette demande ? Elle reste dans l'historique.", "Close this request? It stays in the history."))) act("closeRequest", [s.close, D.monday], L("Demande clôturée.", "Request closed.")); }
   else if (s.rp) { const i = $("rp" + s.rp); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (x) { document.execCommand("copy"); } b.textContent = L("Copié", "Copied"); }
   else if (b.id === "dsend") sendDaily();
   else if (s.site) { site = s.site; draw(true); }
@@ -739,6 +789,11 @@ document.addEventListener("click", async e => {
   else if (s.yes) act("answerLeave", [s.yes, true, D.monday], "Congé accepté et ajouté à l'agenda.");
   else if (s.no) act("answerLeave", [s.no, false, D.monday], "Congé refusé.");
   else if (s.bal) act("saveBalance", [name(s.bal), $("y" + s.bal).value.trim(), $("t" + s.bal).value.trim(), D.monday], "Solde de " + name(s.bal) + " enregistré.");
+  else if (b.id === "njnew") { N = {client:"", other:"", work:"", units:{}, tech:"", helper:"", from:D.today, to:"", all:false, a:"09:30", b:"17:30", place:"", note:""}; note = ""; draw(true); }
+  else if (b.id === "njback") { N = null; note = ""; draw(true); }
+  else if (b.id === "njsend") sendJob();
+  else if (s.njw) { N.work = s.njw; draw(); }
+  else if (s.hcal) { const on = s.hcal === "1"; if (confirm(on ? "Activer les agendas des helpers ?\n\nUn agenda sera créé pour chaque helper dans ton Google Agenda." : "Désactiver ?\n\nLes copies à venir sont enlevées. Les agendas restent, vides.")) act("helperCals", [on, D.monday], on ? "Agendas des helpers activés." : "Agendas des helpers désactivés."); }
   else if (s.role) {
     const p = D.team[s.role];
     if (confirm(p.helper ? "Passer " + p.name + " technicien ?\n\n" + p.name + " pourra remplir les fiches, les contrôles et les unités, et recevoir ses propres chantiers." + " Son agenda « MLS " + p.name + " » sera créé dans ton Google Agenda s'il n'en a pas encore." : "Repasser " + p.name + " helper ?\n\n" + p.name + " ne pourra plus envoyer de fiches. Tout ce qui a été envoyé est gardé."))
@@ -751,7 +806,7 @@ async function load(quiet) {
   if (!KEY) { $("view").innerHTML = '<div class="card"><b>This link is not valid.</b><br>Ask the office for your private link.</div>'; return; }
   try {
     const d = await call("getData", monday);
-    if (quiet && (busy || F || C || H || EDIT || INT || document.activeElement.matches("input,select,textarea"))) return;
+    if (quiet && (busy || N || F || C || H || EDIT || INT || document.activeElement.matches("input,select,textarea"))) return;
     D = d; window.mlsReady = true; draw(!quiet);
   } catch (e) { if (!quiet) $("view").innerHTML = `<div class="card stack"><b>${esc(errText(e))}</b><button class="btn" onclick="mlsLoad()">Try again</button></div>`; }
 }
