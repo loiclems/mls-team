@@ -151,6 +151,18 @@
     const b = document.createElement("button"); b.id = "mlsinstall"; b.className = "btn"; b.textContent = "Install MLS Team on this tablet"; document.querySelector("header.top").after(b);
   });
 
+  /* first opening: the private link is pasted once, whatever its address */
+  function welcome() {
+    window.mlsReady = true;
+    $("view").innerHTML = '<form class="card stack" id="mlskey"><h3>Welcome</h3><p>Paste your private link here. You do this only once on this device.</p><label>Private link<input id="mlslink" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="msg bad" id="mlskeybad" hidden>This is not a private link. Copy the whole link and paste it again.</p><button class="btn">Open my app</button></form>';
+    $("mlskey").addEventListener("submit", e => {
+      e.preventDefault();
+      const k = ($("mlslink").value.match(/[?&#]k=([A-Za-z0-9]{10,})/) || [])[1];
+      if (!k) { $("mlskeybad").hidden = false; return; }
+      location.hash = "k=" + k; /* the page opens again with it */
+    });
+  }
+
   window.mlsBoot = async () => {
     try {
       const given = (location.hash.match(/k=([A-Za-z0-9]+)/) || [])[1], old = await MLS_DB.get("kv", "key");
@@ -168,6 +180,7 @@
       }
       await refresh();
     } catch (e) { full = true; bar(); }
+    if (!key) { welcome(); return; } /* nothing is asked to the office without a private link */
     window.mlsKey = key;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     window.mlsMain();
