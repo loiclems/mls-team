@@ -4,7 +4,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Barlow,"Segoe UI",Roboto,Arial,sans-serif;display:grid;grid-template:"top" auto "main" 1fr "nav" auto / minmax(0,1fr)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 h1,h2,h3,p{margin:0}h3{font-size:21px;line-height:1.25;font-weight:700}
-.top{grid-area:top;background:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;position:relative}.top h1{font-size:27px;line-height:1.1;font-weight:700}.top small{font-size:16px;color:var(--soft)}.top img{height:68px;display:block}.rf{margin-left:auto;flex:none;width:52px;height:52px;border:2px solid var(--blue);border-radius:12px;background:#fff;color:var(--blue);font-size:28px;line-height:1;cursor:pointer}.rf:disabled{opacity:.6}.rf.spin span{display:inline-block;animation:rfs 1s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
+.top{grid-area:top;background:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;position:relative}.top h1{font-size:27px;line-height:1.1;font-weight:700}.top small{font-size:16px;color:var(--soft)}.top img{height:68px;display:block}.rf{margin-left:auto;flex:none;width:52px;height:52px;border:2px solid var(--blue);border-radius:12px;background:#fff;color:var(--blue);font-size:28px;line-height:1;cursor:pointer}.rf:disabled{opacity:.6}.rf+.rf{margin-left:8px}#hp{font-weight:700}#hp[aria-expanded=true]{background:var(--blue);color:#fff}.help{border:2px solid var(--blue);margin-bottom:16px}.help li{margin:6px 0 6px 18px}.rf.spin span{display:inline-block;animation:rfs 1s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,var(--blue),var(--ice) 50%,var(--red) 50%,var(--fire));z-index:1}
 main{grid-area:main;overflow-y:auto;padding:20px 14px 18px}main>div{max-width:640px;margin:0 auto}.boss main>div{max-width:1240px}.pt{display:none}
 nav{grid-area:nav;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 6px 8px}nav button{flex:1;min-height:58px;border:0;border-radius:12px;background:none;font-weight:600;font-size:15px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav button[aria-current=page]{color:var(--blue);background:#e4effb}nav i{font-style:normal;background:var(--red);color:#fff;border-radius:20px;padding:0 8px;font-size:14px;margin-left:5px}
@@ -55,7 +55,7 @@ body{grid-template:"top" auto "net" auto "inst" auto "main" 1fr "nav" auto / min
 #mlsinstall{grid-area:inst;width:auto;margin:14px 14px 0}
 @media(min-width:900px){.boss{grid-template:"net net" auto "inst inst" auto "top main" auto "nav main" 1fr / 236px minmax(0,1fr)}}
 </style></head><body>
-<header class="top"><img src="logo.png" alt="MLS"><div><h1 id="title">MLS Team</h1><small id="sub"></small></div><button class="rf" id="rf" type="button" aria-label="Refresh" title="Refresh"><span aria-hidden="true">&#8635;</span></button></header>
+<header class="top"><img src="logo.png" alt="MLS"><div><h1 id="title">MLS Team</h1><small id="sub"></small></div><button class="rf" id="hp" type="button" aria-label="Help" title="Help" aria-expanded="false">?</button><button class="rf" id="rf" type="button" aria-label="Refresh" title="Refresh"><span aria-hidden="true">&#8635;</span></button></header>
 <main id="main"><div id="view"><div class="card">Loading...</div></div></main><nav id="nav"></nav>
 <div id="ov"><div><button class="btn alt small" id="ovback">Back to my jobs</button><span class="soft note">Keep the app open until you submit.</span></div></div>
 <script>
@@ -186,7 +186,7 @@ function draw(top) {
   $("title").textContent = tab === "daily" ? C.site + " daily check" : tab === "form" ? "Maintenance form" : tab === "today" ? "Hello " + D.me : T[tab];
   $("sub").textContent = fmt(D.today) + (stale ? L(" · mise à jour...", " · updating...") : ""); $("rf").classList.toggle("spin", stale);
   $("nav").innerHTML = Object.entries(T).map(([k, v]) => `<button data-t="${k}"${k === tab || (["form","daily"].includes(tab) && k === "forms") ? ' aria-current="page"' : ""}>${svg(k)}<span>${v}${k === "req" && w || k === "asks" && open || k === "units" && gone ? "<i>" + (k === "req" ? w : k === "asks" ? open : gone) + "</i>" : ""}</span></button>`).join("");
-  $("view").innerHTML = `<h2 class="pt">${T[tab] || ""}</h2>` + (D.bad.length ? `<p class="msg bad">${D.boss ? "Agenda illisible : " : "Some plannings cannot be read: "}${esc(D.bad.join(", "))}</p>` : "") + V[tab]();
+  $("view").innerHTML = `<h2 class="pt">${T[tab] || ""}</h2>` + (D.bad.length ? `<p class="msg bad">${D.boss ? "Agenda illisible : " : "Some plannings cannot be read: "}${esc(D.bad.join(", "))}</p>` : "") + helpCard() + V[tab](); $("hp").setAttribute("aria-expanded", HELPON);
   if (tab === "form") ["sigTech","sigClient"].forEach(pad);
   if (top) $("main").scrollTop = 0;
 }
@@ -224,6 +224,8 @@ function openForm(id) {
 const openRun = () => (D.runs || []).find(r => norm(r.client) === norm(F.client));
 const runDone = () => { const r = openRun(); return r ? [].concat(...r.days.map(d => d.units)) : []; };
 let CK = "";
+/* the other technicians who work on this job today and did not send their day yet */
+const lateMates = () => { const r = openRun(); return [...new Set((D.mates || []).filter(m => m.day === F.date && norm(m.client) === norm(F.client) && !(r && r.days.some(d => d.by === m.who && d.day === F.date))).map(m => m.who))]; };
 function runCard() {
   const r = openRun(), [a, z] = F.multi.split("|"), done = runDone(), s = mySite(), total = s ? s.units.filter(u => u.active).length : 0, last = F.date >= z;
   return `<div class="card stack" style="border:2px solid var(--blue);margin:10px 0"><h3>&#128197; Job over several days</h3><p>Planned from <b>${sh(a)}</b> to <b>${sh(z)}</b>.${last ? " <b>Today is the last planned day.</b>" : ""}</p>
@@ -336,7 +338,11 @@ async function sendForm(run) {
   if (busy) return;
   CK = run || ""; missing = check(); CK = F.multi ? "day" : "";
   if (missing.length) { note = missing.length + " field(s) missing, shown in red."; bad = true; draw(); const e = document.querySelector(".miss"); if (e) e.scrollIntoView({block:"center"}); return; }
-  if (run === "final" && !confirm("Finish the job at " + F.client + "?\n\nThe client signs now. The full report of all the days goes to the office.")) return;
+  if (run === "final") {
+    const late = lateMates(), who = late.join(" and ");
+    if (late.length ? !confirm(who + " also work" + (late.length > 1 ? "" : "s") + " on this job today and did not send the day yet.\n\nAsk " + who + " to tap \"Send my day\" first. Then tap the refresh button and finish. If you finish now, the day of " + who + " goes into a new report.\n\nFinish anyway?")
+      : !confirm("Finish the job at " + F.client + "?\n\nThe client signs now. The full report of all the days goes to the office.")) return;
+  }
   busy = true; const b = $(run === "final" ? "finish" : "send"); b.disabled = true; b.textContent = "Sending, please wait...";
   const f = F; if (F.multi) f.run = run; else delete f.run;
   try {
@@ -781,7 +787,7 @@ document.addEventListener("click", e => {
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || b.disabled || !D || busy) return;
   const s = b.dataset, name = i => D.team[i].name;
-  if (s.t) { P = null; M = false; if (N && (N.edit || N.code)) N = null; if (F) saveDraft(); if (C) saveDaily(); F = C = H = EDIT = null; tab = s.t; note = ""; draw(true); }
+  if (s.t) { P = null; M = false; HELPON = false; if (N && (N.edit || N.code)) N = null; if (F) saveDraft(); if (C) saveDaily(); F = C = H = EDIT = null; tab = s.t; note = ""; draw(true); }
   else if (s.form !== undefined) openForm(s.form);
   else if (s.int !== undefined) openInt(s.int);
   else if (s.daily) openDaily(s.daily);
@@ -850,6 +856,29 @@ document.addEventListener("click", async e => {
   else if (s.renew) { if (confirm("Changer le lien de " + name(s.renew) + " ? L'ancien ne marchera plus.")) act("renewLink", [name(s.renew), D.monday], "Nouveau lien créé pour " + name(s.renew) + "."); }
   else if (s.copy) { const i = $("l" + s.copy); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (x) { document.execCommand("copy"); } b.textContent = "Copié"; }
 });
+/* the help button: a few simple lines about the screen that is open */
+let HELPON = false;
+const HELP = {
+  today: ["Today", ["Your jobs of today and tomorrow, with the address, the time and your helper.", "Tap \"Open ... form\" on a job to write its form. Your draft is kept on this device until you send it.", "\"Form sent\" means the office received it.", "No internet? Work as usual: the form waits on the tablet and goes alone when internet is back."]],
+  week: ["My week", ["All your jobs of the next days.", "A day off is shown as \"Day off\"."]],
+  forms: ["Forms", ["Daily check: only the person who has it in the planning today sees the buttons. Do one check per restaurant.", "Jobs: open the form of the job you did. Red fields are missing.", "Job over several days: every evening tap \"Send my day\" (no client signature). On the last day tap \"Finish the job\": the client signs once.", "Two technicians on the same job: the one who finishes waits until the other has sent the day.", "Job not in the planning: use the two buttons under the list.", "My forms already sent: you can read them, not change them. A mistake? Tell the office."]],
+  form: ["The form", ["Fill every red field. Green means done.", "At least one photo for each unit.", "Unit number: choose it in the list. Not in the list? Choose \"+ New unit\".", "Parts and gas: write them all, the office invoices from this form.", "Your draft is saved on this device while you write.", "Send my day / Finish the job: only for a job over several days."]],
+  daily: ["Daily check", ["For each unit: Working, Fault or No access.", "Write the room and the supply air temperature.", "Fault: write what is wrong and add a photo.", "Tick the filters you cleaned today, then send."]],
+  units: ["Units", ["The list of the units of each client, with their number.", "Tap a unit: its details, its history, and the photos of the indoor and of the outdoor unit.", "\"photo missing\": take it the next time you are there (buttons Indoor and Outdoor).", "A unit is not there any more? Open it and ask to remove it. the office decides."]],
+  leave: ["Days off", ["Ask at least one month before.", "the office accepts or refuses. The answer is shown here.", "The number of days left is at the top."]],
+  team: ["Planning", ["The planning of the whole team, week by week.", "Previous and Next: other weeks.", "The refresh button shows the last changes."]],
+  asks: ["Client requests", ["Write each client request: client, contact, work, number of units, problem.", "the office chooses the day and the technician. The answer comes here, with a message ready to copy for the client.", "Close: the request stays in the history."]]
+};
+const HELP_FR = {
+  team: ["Équipe", ["Le planning de toute l'équipe, semaine par semaine.", "+ Ajouter un chantier : écrit le chantier dans l'agenda du technicien.", "Modifier le planning : touche un chantier pour changer le technicien, le helper, le jour, l'heure, ou l'enlever.", "En bas : les agendas Google des helpers."]],
+  asks: ["Demandes", ["Les demandes écrites par le bureau.", "Temps de travail : écris ton estimation puis « Recalculer les créneaux ».", "Touche un créneau proposé, ou « Choisir moi-même l'horaire ».", "Refuser : le bureau voit ta réponse et le motif."]],
+  units: ["Unités", ["Les unités de chaque client, avec leur numéro et leur historique.", "Photos Indoor et Outdoor de chaque unité.", "Les demandes de suppression des techniciens arrivent en haut."]],
+  req: ["Congés", ["Accepte ou refuse les demandes : l'app te prévient si la personne a déjà des chantiers ces jours-là.", "En bas : les jours par an et le solde de chacun."]],
+  done: ["Fiches", ["Chantiers en cours : les chantiers sur plusieurs jours pas encore terminés.", "Fiches reçues : chaque PDF est dans le Drive Report. Les factures brouillon sont préparées le soir."]],
+  links: ["Liens", ["Le lien privé de chaque personne : ne le donne qu'à elle.", "Téléphone perdu : « Changer le lien », l'ancien ne marche plus.", "Passer technicien / Repasser helper : change le rôle d'un helper."]]
+};
+const helpCard = () => { const k = !D.boss && (F || INT) ? "form" : !D.boss && C ? "daily" : tab, h = (D.boss && HELP_FR[k]) || HELP[k] || HELP[Object.keys(tabs())[0]]; return HELPON && h ? `<div class="card stack help" role="note"><div class="line"><h3>? ${esc(h[0])}</h3><button class="btn alt small" id="hpoff">${L("Fermer", "Close")}</button></div><ul>${h[1].map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""; };
+document.addEventListener("click", e => { if (!D) return; if (e.target.closest("#hp")) { HELPON = !HELPON; draw(true); } else if (e.target.closest("#hpoff")) { HELPON = false; draw(true); } });
 /* the refresh button: new planning and requests; a form being written stays as it is */
 async function refreshAll() {
   const b = $("rf"); if (!D || busy || b.disabled) return;
