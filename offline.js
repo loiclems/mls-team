@@ -118,7 +118,7 @@
   const waiting = () => items.filter(x => x.state === "wait").length;
 
   window.mlsOutbox = () => {
-    const l = items.filter(x => x.state !== "sent").concat(items.filter(x => x.state === "sent").slice(0, 5)); if (!l.length) return "";
+    const l = items.filter(x => x.state !== "sent").concat(items.filter(x => x.state === "sent" && !(last && last.mine || []).some(m => m.key === x.id || (x.wo ? m.wo === x.wo : m.site && m.site === x.mark.site && m.day === x.mark.day))).slice(0, 5)); /* the others are in the history */ if (!l.length) return "";
     const tag = {wait: ["wait", say("En attente", "Waiting")], refused: ["no", say("À corriger", "To correct")], sent: ["ok", say("Envoyée", "Sent")]};
     return `<div class="card stack"><h3>${say("Mes fiches", "My forms")}</h3>${l.map(x => `<div class="line" style="border-top:1px solid var(--line);padding-top:8px"><span><b>${esc(x.label)}</b><br><span class="soft note">${esc(x.day)}${x.wo ? ", " + esc(x.wo) : ""}</span></span><span class="tag ${tag[x.state][0]}">${tag[x.state][1]}</span></div>${x.state === "refused" ? `<p class="hint">${esc(x.error)}</p><button class="btn small" data-reopen="${esc(x.id)}">${say("Ouvrir et corriger", "Open and correct")}</button> <button class="btn small alt" data-drop="${esc(x.id)}">${say("Supprimer", "Delete")}</button>` : x.state === "wait" && x.tries > 5 ? `<p class="hint">${say("Le bureau ne répond pas bien. L'envoi continue tout seul. Dernier message : ", "The office does not answer well. Sending continues alone. Last message: ")}${esc(x.error)}</p>` : ""}`).join("")}
       ${waiting() ? `<button class="btn alt" data-sendnow="1">${say("Envoyer maintenant", "Send now")}</button>` : ""}</div>`;
