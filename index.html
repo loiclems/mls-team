@@ -167,7 +167,7 @@ const V = {
       + '<p class="sec">Jours de congé par personne</p>' + D.team.map((p, i) => `<div class="card stack"><div class="line"><h3>${esc(p.name)}</h3><span>${p.left === null ? '<span class="soft">À remplir</span>' : "<b>" + p.left + "</b> jours restants"}</span></div><div class="two"><label>Jours par an<input id="y${i}" inputmode="decimal" value="${p.year === null ? "" : p.year}"></label><label>Déjà pris avant l'application<input id="t${i}" inputmode="decimal" value="${p.taken || ""}"></label></div><button class="btn alt" data-bal="${i}">Enregistrer</button></div>`).join("");
   },
   done() {
-    const runs = (D.runs || []).map(r => `<div class="card stack" data-run="${esc(r.id)}"><div class="line"><h3>${esc(r.client)}</h3><span class="tag wait">En cours</span></div><p>Chantier sur plusieurs jours, commencé le ${sh(r.started.slice(0, 10))} : <b>${r.days.reduce((n, d) => n + d.n, 0)} unités faites</b>.</p>${r.days.map(d => `<p class="soft note">${sh(d.day)}, ${esc(d.by)} : ${d.n} unité${d.n > 1 ? "s" : ""}</p>`).join("")}<p class="soft">Le rapport complet arrive quand le technicien touche « Finish the job ».</p></div>`).join("");
+    const runs = (D.runs || []).map(r => `<div class="card stack" data-run="${esc(r.id)}"><div class="line"><h3>${esc(r.client)}</h3><span class="tag wait">En cours</span></div><p>Chantier sur plusieurs jours, commencé le ${sh(r.started.slice(0, 10))} : <b>${r.days.reduce((n, d) => n + d.n, 0)} unités faites</b>.</p>${r.days.map(d => `<p class="soft note">${sh(d.day)}, ${esc(d.by)} : ${d.n} unité${d.n > 1 ? "s" : ""}</p>`).join("")}<p class="soft">Le rapport signé arrive quand le technicien touche « Finish the job ».</p><button class="btn alt" data-prev="${esc(r.id)}">Voir le rapport en cours (PDF)</button></div>`).join("");
     return (runs ? '<p class="sec" style="margin-top:0">Chantiers en cours</p>' + runs + '<p class="sec">Fiches reçues</p>' : "") + D.reports.map(r => `<div class="card line"><span><b>${esc(r.client)}</b><br><span class="soft">${sh(r.day)}, ${esc(r.who)}, ${esc(r.wo)}</span></span><a class="btn alt small" target="_blank" rel="noopener" href="${esc(r.file)}">Ouvrir</a></div>`).join("") || none("Aucune fiche reçue pour l'instant.");
   },
   links() {
@@ -499,6 +499,14 @@ async function askRemoval() {
   catch (e) { note = errText(e); bad = true; }
   busy = false; draw(true); if (bad && $("rmwhy")) $("rmwhy").value = why;
 }
+/* the boss reads a job of several days before its end */
+async function preview(id, b) {
+  if (busy) return; busy = true; b.disabled = true; b.textContent = "Préparation du PDF (jusqu'à 1 minute)...";
+  const w = window.open("", "_blank"); /* opened now: a page opened after the wait is blocked by the phone */
+  try { const url = await call("runPreview", id); if (w) w.location.href = url; else location.href = url; note = "Rapport en cours ouvert (sans signature)."; bad = false; }
+  catch (e) { if (w) w.close(); note = errText(e); bad = true; }
+  busy = false; draw(true);
+}
 /* the boss corrects or adds a unit */
 function editView() {
   const i = (k, l, x) => `<label>${l}<input id="ed_${k}" value="${esc(EDIT[k])}" ${x || ""}></label>`, o = (k, l, a) => `<label>${l}<select id="ed_${k}">${a.map(([v, t]) => `<option value="${v}"${String(EDIT[k]) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
@@ -823,6 +831,7 @@ document.addEventListener("click", async e => {
   else if (b.id === "rmsend") askRemoval();
   else if (s.rmyes) { const r = D.removals.find(x => x.id === s.rmyes); if (confirm("Supprimer " + r.unit + " de la liste ? Son historique est gardé.")) act("answerRemove", [r.id, true, D.monday], r.unit + " est supprimée de la liste."); }
   else if (s.uayes) { const a = D.unitAsks.find(x => x.id === s.uayes); if (confirm((a.kind === "Add" ? "Ajouter cette unité chez " + a.client : "Modifier " + a.unit) + " ?\n\n" + a.text)) act("answerUnit", [a.id, true, D.monday], a.kind === "Add" ? "L'unité est ajoutée." : a.unit + " est modifiée."); }
+  else if (s.prev) preview(s.prev, b);
   else if (s.uano) act("answerUnit", [s.uano, false, D.monday], "Demande refusée, rien n'a changé.");
   else if (s.rmno) act("answerRemove", [s.rmno, false, D.monday], "Demande refusée, l'unité reste dans la liste.");
   else if (s.hv !== undefined) { if (!H) return; H.out = s.hv; H.noPhoto = ""; note = ""; draw(true); if (H.out) showPhoto(); }
